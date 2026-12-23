@@ -5,7 +5,7 @@
 #include "common.h"
 
 /*
- * GTA Convert - interactive menu scaffold.
+ * GTA Convert - startup diagnostic and interactive menu scaffold.
  * Clean-room implementation using the SC-CL sample project headers.
  * Compiled for the PS3 GTAV target. PS4 loader compatibility is unverified.
  *
@@ -22,6 +22,10 @@ void main()
     bool menuOpen = false;
     int selected = 0;
     int optionCount = 4;
+
+    /* One-time startup diagnostic. */
+    print("GTA CONVERT LOADED", 5000);
+    WAIT(1000);
 
     while (true)
     {
