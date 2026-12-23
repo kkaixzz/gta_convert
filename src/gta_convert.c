@@ -170,7 +170,9 @@ void blockMenuControls()
 bool menuSelectPressed()
 {
     /* Restore the three Square mappings from the last build the user confirmed working. */
-    return IS_DISABLED_CONTROL_JUST_PRESSED(0,22) ||\n           IS_DISABLED_CONTROL_JUST_PRESSED(0,76) ||\n           IS_DISABLED_CONTROL_JUST_PRESSED(0,201);
+    return IS_DISABLED_CONTROL_JUST_PRESSED(0,22) ||
+           IS_DISABLED_CONTROL_JUST_PRESSED(0,76) ||
+           IS_DISABLED_CONTROL_JUST_PRESSED(0,201);
 }
 bool menuBackPressed()
 {
