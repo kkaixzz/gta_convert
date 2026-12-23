@@ -131,8 +131,22 @@ void drawSettings(bool details)
    Block gameplay actions while reading those same inputs for the menu. */
 void blockMenuControls()
 {
-    int controls[]={21,22,23,24,25,30,31,32,33,37,44,51,140,141,142,143,172,173,174,175,187,188,189,190,201,202,257,263,264};
-    int i;for(i=0;i<29;i++)DISABLE_CONTROL_ACTION(0,controls[i],true);
+    int controls[]={21,22,23,24,25,30,31,32,33,37,44,51,75,76,140,141,142,143,172,173,174,175,187,188,189,190,201,202,257,263,264};
+    int i;for(i=0;i<31;i++)DISABLE_CONTROL_ACTION(0,controls[i],true);
+}
+bool menuSelectPressed()
+{
+    /* X is context-dependent: jump on foot, handbrake in a vehicle, or frontend accept. */
+    return IS_DISABLED_CONTROL_JUST_PRESSED(0,22) ||
+           IS_DISABLED_CONTROL_JUST_PRESSED(0,76) ||
+           IS_DISABLED_CONTROL_JUST_PRESSED(0,201);
+}
+bool menuBackPressed()
+{
+    /* Circle is melee on foot, vehicle exit in a car, or frontend cancel. */
+    return IS_DISABLED_CONTROL_JUST_PRESSED(0,140) ||
+           IS_DISABLED_CONTROL_JUST_PRESSED(0,75) ||
+           IS_DISABLED_CONTROL_JUST_PRESSED(0,202);
 }
 void main()
 {
@@ -152,10 +166,10 @@ void main()
             else if(stickY > 0.60f){upLatch=false;if(!downLatch){if(page==PAGE_MAIN){selected++;if(selected>4)selected=0;}else if(page==PAGE_PHONE){phoneTab++;if(phoneTab>2)phoneTab=0;}downLatch=true;}}
             else{upLatch=false;downLatch=false;}
 
-            /* Consume physical X/Circle, not frontend accept/cancel. */
-            if(IS_DISABLED_CONTROL_JUST_PRESSED(0,140))
+            /* Read the physical buttons in both on-foot and vehicle contexts. */
+            if(menuBackPressed())
             {if(page==PAGE_MAIN)menuOpen=false;else page=PAGE_MAIN;}
-            else if(IS_DISABLED_CONTROL_JUST_PRESSED(0,22))
+            else if(menuSelectPressed())
             {
                 if(page==PAGE_MAIN){if(selected==0)page=PAGE_SCANNER;else if(selected==1)page=PAGE_COLLECTION;else if(selected==2)page=PAGE_WANTED;else if(selected==3)page=PAGE_PHONE;else page=PAGE_SETTINGS;}
                 else if(page==PAGE_SCANNER||page==PAGE_COLLECTION){Vehicle v=getPlayerVehicle();if(v!=0){collectionCount=addVehicleToCollection(GET_ENTITY_MODEL(v),collection,collectionCount);print("VEHICLE SAVED TO COLLECTION",1800);}else print("ENTER A VEHICLE FIRST",1800);}
