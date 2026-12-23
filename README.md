@@ -35,13 +35,19 @@ Only upload mods you have permission to use and modify. Follow the original mod'
 
 ## Compiler research
 
-The compiler being evaluated is NativeFunction/SC-CL. Its GTA script output does not by itself prove a PS4-compatible target for GTA V 1.57. Do not assume a PS3 target is compatible with PS4.
+The NativeFunction/SC-CL source documents both `-platform=PSX` (Playstation) and `-target=GTAV` (GTA V CSC output). This confirms that a Playstation platform selection and GTA V script output exist in the compiler source. It does **not** establish that the output runs on a PS4 with GTA V 1.57. That still requires a known-good compile/runtime test.
+
+## Gameplay core prototype
+
+`runtime/core.py` implements original, platform-independent data and gameplay rules for scan history, vehicle records, valuation, fictional in-game sales, wanted lists, discoveries, leads, awards, and versioned saves. It is a Python reference/test harness, not a GTA plugin and not CSC. See `runtime/README.md`.
 
 ## Roadmap
 
 - [x] GitHub Actions source intake and report artifact
 - [x] File-type classification
 - [x] Initial PC framework/API warning scan
+- [x] Add original platform-independent gameplay core and save system
+- [x] Add tests for scanner records, wanted list, sales, progression, and saves
 - [ ] Verify SC-CL build and target options in CI
 - [ ] Establish a tested PS4 1.57 CSC target profile
 - [ ] Add source-to-source adapters for documented APIs
