@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-ps3-targeted-csc:
@@ -26,7 +26,7 @@ jobs:
           if (!(Test-Path "$($root.FullName)/bin/SC-CL.exe")) { throw "SC-CL.exe missing from sample toolchain" }
           "SCROOT=$($root.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append
 
-      - name: Compile minimal GTAV script for PS3 target
+      - name: Compile GTA V script for PS3 target
         shell: pwsh
         run: |
           $repo = $PWD.Path
@@ -47,19 +47,33 @@ jobs:
           if (Test-Path $generated) {
             Copy-Item $generated (Join-Path $out "gta_convert.csc") -Force
           }
-          Write-Host "Compiler output directory:"
-          Get-ChildItem $out -Force -Recurse | Format-Table FullName,Length
-          $scripts = Get-ChildItem $out -Recurse -File | Where-Object { $_.Extension -in ".csc", ".xsc", ".ysc" }
+          $scripts = Get-ChildItem $out -Recurse -File | Where-Object { $_.Extension -eq ".csc" }
           if (!$scripts) {
-            Write-Host "All files under repository after compile:"
+            Write-Host "All generated files:"
             Get-ChildItem $repo -Force -Recurse -File | Where-Object { $_.FullName -notmatch "\\.git\\" } | Select-Object FullName,Length | Format-Table
-            throw "Compiler exited successfully but produced no recognized CSC/XSC/YSC output."
+            throw "No CSC output was generated."
           }
           $scripts | Format-Table FullName,Length
+          if ($scripts.Count -gt 1) { throw "Expected one CSC output, found multiple." }
+          "CSC_PATH=$($scripts[0].FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append
 
-      - name: Upload compiled script artifact
+      - name: Upload CSC artifact
         uses: actions/upload-artifact@v4
         with:
           name: gta-convert-experimental-ps3-csc
-          path: build/out/**
+          path: ${{ env.CSC_PATH }}
           if-no-files-found: error
+
+      - name: Publish direct CSC download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-csc
+          name: Latest GTA Convert CSC
+          prerelease: true
+          make_latest: false
+          files: ${{ env.CSC_PATH }}
+          fail_on_unmatched_files: true
+          overwrite_files: true
+          body: |
+            Experimental GTA V script compiled for the PS3 target.
+            PS4 loader compatibility is unverified.
