@@ -18,3 +18,5 @@ void main()
         WAIT(1000);
     }
 }
+
+// Build trigger: use corrected workflow source path.
