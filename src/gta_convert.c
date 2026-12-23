@@ -23,19 +23,32 @@ void drawLabel(const char* label, float x, float y, float scale, RGBA colour)
     ADD_TEXT_COMPONENT_SUBSTRING_PLAYER_NAME(label);
     END_TEXT_COMMAND_DISPLAY_TEXT(vector2(x, y));
 }
-void drawInteger(int value, float x, float y, float scale, RGBA colour)
+void drawNumericText(const char* value, float x, float y, float scale, RGBA colour)
 {
     SET_TEXT_FONT(0); SET_TEXT_SCALE(0.0f, scale); SET_TEXT_COLOUR(colour);
     SET_TEXT_DROPSHADOW(1, RGBA(0, 0, 0, 220)); SET_TEXT_OUTLINE();
-    BEGIN_TEXT_COMMAND_DISPLAY_TEXT("STRING"); ADD_TEXT_COMPONENT_INTEGER(value);
+    BEGIN_TEXT_COMMAND_DISPLAY_TEXT("STRING");
+    ADD_TEXT_COMPONENT_SUBSTRING_PLAYER_NAME(value);
     END_TEXT_COMMAND_DISPLAY_TEXT(vector2(x, y));
+}
+void drawInteger(int value, float x, float y, float scale, RGBA colour)
+{
+    char buffer[16]; char reverse[12]; int n=value, i=0, count=0, j;
+    if(n<0){buffer[i++]='-';n=-n;}
+    if(n==0)buffer[i++]='0';
+    else {while(n>0&&count<11){reverse[count++]=(char)('0'+(n%10));n/=10;}for(j=count-1;j>=0;j--)buffer[i++]=reverse[j];}
+    buffer[i]='\0'; drawNumericText(buffer,x,y,scale,colour);
 }
 void drawFloat(float value, int decimals, float x, float y, float scale, RGBA colour)
 {
-    SET_TEXT_FONT(0); SET_TEXT_SCALE(0.0f, scale); SET_TEXT_COLOUR(colour);
-    SET_TEXT_DROPSHADOW(1, RGBA(0, 0, 0, 220)); SET_TEXT_OUTLINE();
-    BEGIN_TEXT_COMMAND_DISPLAY_TEXT("STRING"); ADD_TEXT_COMPONENT_FLOAT(value, decimals);
-    END_TEXT_COMMAND_DISPLAY_TEXT(vector2(x, y));
+    int scaled, whole, fraction, i=0, count=0, j; char buffer[20], reverse[12];
+    if(decimals<=0){drawInteger((int)value,x,y,scale,colour);return;}
+    if(value<0.0f){buffer[i++]='-';value=-value;}
+    scaled=(int)(value*10.0f+0.5f); whole=scaled/10; fraction=scaled%10;
+    if(whole==0)buffer[i++]='0';
+    else {while(whole>0&&count<11){reverse[count++]=(char)('0'+(whole%10));whole/=10;}for(j=count-1;j>=0;j--)buffer[i++]=reverse[j];}
+    buffer[i++]='.';buffer[i++]=(char)('0'+fraction);buffer[i]='\0';
+    drawNumericText(buffer,x,y,scale,colour);
 }
 const char* vehicleClassName(int c)
 {
