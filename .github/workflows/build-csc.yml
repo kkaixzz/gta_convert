@@ -26,20 +26,33 @@ jobs:
           if (!(Test-Path "$($root.FullName)/bin/SC-CL.exe")) { throw "SC-CL.exe missing from sample toolchain" }
           "SCROOT=$($root.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append
 
-      - name: Compile GTAV script for PS3 target
+      - name: Compile minimal GTAV script for PS3 target
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path build/out | Out-Null
-          & "$env:SCROOT/bin/SC-CL.exe" -platform=PS3 -target=GTAV -out-dir="$PWD/build/out" "$PWD/src/gta_convert.c" "$env:SCROOT/include/common.c" -- -I "$env:SCROOT/include/"
-          if ($LASTEXITCODE -ne 0) { throw "SC-CL compile failed with exit code $LASTEXITCODE" }
-          Get-ChildItem build/out -Recurse | Format-Table FullName,Length
-          $scripts = Get-ChildItem build/out -Recurse -File | Where-Object { $_.Extension -in ".csc", ".xsc", ".ysc" }
-          if (!$scripts) { throw "Compiler produced no recognized script output. Inspect build log." }
+          $out = Join-Path $PWD "build/out"
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          Push-Location "$env:SCROOT/projects/example"
+          try {
+            & "$env:SCROOT/bin/SC-CL.exe" -platform=PS3 -target=GTAV -out-dir="$out" -name=gta_convert "$PWD/../../../src/gta_convert.c" -- -I "$env:SCROOT/include/"
+            $code = $LASTEXITCODE
+          }
+          finally {
+            Pop-Location
+          }
+          if ($code -ne 0) { throw "SC-CL compile failed with exit code $code" }
+          Write-Host "Compiler output directory:"
+          Get-ChildItem $out -Force -Recurse | Format-Table FullName,Length
+          $scripts = Get-ChildItem $out -Recurse -File | Where-Object { $_.Extension -in ".csc", ".xsc", ".ysc" }
+          if (!$scripts) {
+            Write-Host "All files under repository after compile:"
+            Get-ChildItem $PWD -Force -Recurse -File | Where-Object { $_.FullName -notmatch "\\.git\\" } | Select-Object FullName,Length | Format-Table
+            throw "Compiler exited successfully but produced no recognized CSC/XSC/YSC output."
+          }
           $scripts | Format-Table FullName,Length
 
       - name: Upload compiled script artifact
         uses: actions/upload-artifact@v4
         with:
-          name: gta-convert-experimental-ps3-target
+          name: gta-convert-experimental-ps3-csc
           path: build/out/**
           if-no-files-found: error
