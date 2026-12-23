@@ -127,6 +127,51 @@ class WainkCore:
         del self.state.vehicle_collection[model]
         return payout
 
+    def mark_vehicle_acquired(self, model: str) -> None:
+        vehicle = self.state.vehicle_collection.get(model)
+        if vehicle is None:
+            raise ValueError("vehicle must be scanned before it can be registered")
+        vehicle.stolen = True
+
+    def set_vehicle_tracker(self, model: str, active: bool) -> None:
+        vehicle = self.state.vehicle_collection.get(model)
+        if vehicle is None:
+            raise ValueError("unknown vehicle")
+        vehicle.tracker = bool(active)
+
+    def add_item(self, item_id: str, quantity: int = 1) -> int:
+        if not item_id or int(quantity) <= 0:
+            raise ValueError("item id and positive quantity are required")
+        self.state.inventory[item_id] = self.state.inventory.get(item_id, 0) + int(quantity)
+        return self.state.inventory[item_id]
+
+    def consume_item(self, item_id: str, quantity: int = 1) -> int:
+        quantity = int(quantity)
+        if quantity <= 0:
+            raise ValueError("quantity must be positive")
+        available = self.state.inventory.get(item_id, 0)
+        if available < quantity:
+            raise ValueError("not enough items")
+        remaining = available - quantity
+        if remaining:
+            self.state.inventory[item_id] = remaining
+        else:
+            self.state.inventory.pop(item_id, None)
+        return remaining
+
+    def dashboard(self) -> dict[str, Any]:
+        return {
+            "scans": self.state.progress.scans,
+            "discoveries": len(self.state.progress.discoveries),
+            "vehicles_collected": len(self.state.vehicle_collection),
+            "vehicles_sold": self.state.progress.vehicles_sold,
+            "cash_earned": self.state.progress.cash_earned,
+            "reputation": self.state.progress.reputation,
+            "wanted_models": list(self.state.wanted_models),
+            "inventory": dict(self.state.inventory),
+            "awards": list(self.state.progress.awards),
+        }
+
     def complete_lead(self, lead_id: str, reward: int = 0) -> bool:
         if not lead_id:
             raise ValueError("lead id is required")
