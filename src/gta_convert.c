@@ -22,3 +22,5 @@ void main()
 // Build trigger: use corrected workflow source path.
 
 // Rebuild trigger: compile shared native function implementations.
+
+// Rebuild trigger: collect the compiler's generated CSC file.
