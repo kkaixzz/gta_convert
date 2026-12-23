@@ -5,6 +5,7 @@ on:
     paths:
       - 'input/**'
       - 'analyzer/**'
+      - 'runtime/**'
       - 'tests/**'
       - '.github/workflows/analyze.yml'
   workflow_dispatch:
