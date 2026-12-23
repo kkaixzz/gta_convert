@@ -69,7 +69,7 @@ void drawHeader(const char* title,const char* subtitle)
 }
 void drawMainMenu(int s)
 {
-    DRAW_RECT(vector2(0.165f,0.330f),Size(0.265f,0.325f),RGBA(10,12,17,225));
+    DRAW_RECT(vector2(0.165f,0.400f),Size(0.265f,0.480f),RGBA(10,12,17,235));
     drawHeader("GTA CONVERT","STORY MODE  |  FIELD OPERATIONS");
     DRAW_RECT(vector2(0.165f,0.278f+(s*0.050f)),Size(0.245f,0.041f),RGBA(45,105,175,220));
     drawLabel("Vehicle Scanner",0.060f,0.260f,0.29f,s==0?RGBA(255,255,255,255):RGBA(205,212,222,255));
@@ -169,8 +169,8 @@ void blockMenuControls()
 }
 bool menuSelectPressed()
 {
-    /* Square is mapped through the disabled gameplay controls detected on this setup. */
-    return IS_DISABLED_CONTROL_JUST_PRESSED(0,45);
+    /* Restore the three Square mappings from the last build the user confirmed working. */
+    return IS_DISABLED_CONTROL_JUST_PRESSED(0,22) ||\n           IS_DISABLED_CONTROL_JUST_PRESSED(0,76) ||\n           IS_DISABLED_CONTROL_JUST_PRESSED(0,201);
 }
 bool menuBackPressed()
 {
