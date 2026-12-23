@@ -10,6 +10,8 @@
 #define PAGE_WANTED 3
 #define PAGE_PHONE 4
 #define PAGE_SETTINGS 5
+#define PAGE_VEHICLE_LAB 6
+#define PAGE_LIGHTING_LAB 7
 #define COLLECTION_CAPACITY 10
 #define WANTED_COUNT 5
 
@@ -75,7 +77,9 @@ void drawMainMenu(int s)
     drawLabel("Wanted Vehicle List",0.060f,0.360f,0.29f,s==2?RGBA(255,255,255,255):RGBA(205,212,222,255));
     drawLabel("Field Phone",0.060f,0.410f,0.29f,s==3?RGBA(255,255,255,255):RGBA(205,212,222,255));
     drawLabel("Settings",0.060f,0.460f,0.29f,s==4?RGBA(255,255,255,255):RGBA(205,212,222,255));
-    drawLabel("LEFT STICK: MOVE   SQUARE: SELECT   O: BACK",0.055f,0.540f,0.18f,RGBA(155,165,180,255));
+    drawLabel("Vehicle Lab",0.060f,0.510f,0.29f,s==5?RGBA(255,255,255,255):RGBA(205,212,222,255));
+    drawLabel("Lighting Lab",0.060f,0.560f,0.29f,s==6?RGBA(255,255,255,255):RGBA(205,212,222,255));
+    drawLabel("LEFT STICK: MOVE   SQUARE: SELECT   O: BACK",0.055f,0.620f,0.18f,RGBA(155,165,180,255));
 }
 void drawScanner(bool details)
 {
@@ -87,9 +91,18 @@ void drawScanner(bool details)
     drawLabel(getVehicleLabel(model),0.065f,0.285f,0.34f,RGBA(255,255,255,255));
     drawLabel("CLASS",0.065f,0.345f,0.19f,RGBA(145,160,180,255));
     drawLabel(vehicleClassName(GET_VEHICLE_CLASS(v)),0.235f,0.345f,0.22f,RGBA(225,230,240,255));
-    drawLabel("SPEED KM/H",0.065f,0.395f,0.19f,RGBA(145,160,180,255));
-    drawFloat(GET_ENTITY_SPEED(v)*3.6f,0,0.235f,0.392f,0.24f,RGBA(120,190,255,255));
-    if(details){drawLabel("ENGINE",0.065f,0.445f,0.19f,RGBA(145,160,180,255));drawInteger((int)GET_VEHICLE_ENGINE_HEALTH(v),0.235f,0.442f,0.22f,RGBA(225,230,240,255));drawLabel("BODY",0.065f,0.490f,0.19f,RGBA(145,160,180,255));drawInteger((int)GET_VEHICLE_BODY_HEALTH(v),0.235f,0.487f,0.22f,RGBA(225,230,240,255));drawLabel("PASSENGERS",0.065f,0.535f,0.19f,RGBA(145,160,180,255));drawInteger(GET_VEHICLE_NUMBER_OF_PASSENGERS(v),0.235f,0.532f,0.22f,RGBA(225,230,240,255));}
+    drawLabel("SPEED KM/H",0.065f,0.385f,0.19f,RGBA(145,160,180,255));
+    drawFloat(GET_ENTITY_SPEED(v)*3.6f,1,0.235f,0.382f,0.24f,RGBA(120,190,255,255));
+    drawLabel("SPEED MPH",0.065f,0.425f,0.19f,RGBA(145,160,180,255));
+    drawFloat(GET_ENTITY_SPEED(v)*2.236936f,1,0.235f,0.422f,0.24f,RGBA(120,190,255,255));
+    if(details){
+        drawLabel("ENGINE",0.065f,0.465f,0.19f,RGBA(145,160,180,255));drawInteger((int)GET_VEHICLE_ENGINE_HEALTH(v),0.235f,0.462f,0.22f,RGBA(225,230,240,255));
+        drawLabel("BODY",0.065f,0.505f,0.19f,RGBA(145,160,180,255));drawInteger((int)GET_VEHICLE_BODY_HEALTH(v),0.235f,0.502f,0.22f,RGBA(225,230,240,255));
+        drawLabel("FUEL TANK",0.065f,0.545f,0.19f,RGBA(145,160,180,255));drawInteger((int)GET_VEHICLE_PETROL_TANK_HEALTH(v),0.235f,0.542f,0.22f,RGBA(225,230,240,255));
+        drawLabel("DIRT LEVEL",0.065f,0.585f,0.19f,RGBA(145,160,180,255));drawFloat(GET_VEHICLE_DIRT_LEVEL(v),1,0.235f,0.582f,0.22f,RGBA(225,230,240,255));
+        drawLabel("PASSENGERS",0.065f,0.625f,0.19f,RGBA(145,160,180,255));drawInteger(GET_VEHICLE_NUMBER_OF_PASSENGERS(v),0.235f,0.622f,0.22f,RGBA(225,230,240,255));
+        drawLabel("SEATS",0.065f,0.665f,0.19f,RGBA(145,160,180,255));drawInteger(GET_VEHICLE_MODEL_NUMBER_OF_SEATS(model),0.235f,0.662f,0.22f,RGBA(225,230,240,255));
+    }
     drawLabel("SQUARE: SAVE THIS VEHICLE",0.065f,0.690f,0.20f,RGBA(120,190,255,255));drawLabel("O: BACK",0.065f,0.735f,0.20f,RGBA(155,165,180,255));
 }
 int addVehicleToCollection(Hash model,Hash collection[COLLECTION_CAPACITY],int count)
@@ -127,6 +140,26 @@ void drawSettings(bool details)
     drawLabel("Scanner vehicle condition details",0.065f,0.315f,0.20f,RGBA(225,230,240,255));drawLabel(details?"ON":"OFF",0.065f,0.380f,0.28f,details?RGBA(100,220,145,255):RGBA(255,190,95,255));drawLabel("Press SQUARE to toggle this setting.",0.065f,0.445f,0.19f,RGBA(155,165,180,255));drawLabel("O: BACK",0.065f,0.735f,0.20f,RGBA(155,165,180,255));
 }
 
+
+void drawVehicleLab(int selected,bool boost,bool grip,bool tyreGuard)
+{
+    const char* labels[7]={"Repair vehicle","Clean vehicle","Engine boost","Traction assist","Tyre protection","Fix deformation","Reset upgrades"};
+    bool states[7]={false,false,boost,grip,tyreGuard,false,false};int i;
+    DRAW_RECT(vector2(0.165f,0.405f),Size(0.265f,0.485f),RGBA(8,12,20,245));
+    drawHeader("VEHICLE LAB","LIVE STORY MODE MODIFICATIONS");
+    for(i=0;i<7;i++){float y=0.285f+(i*0.060f);if(i==selected)DRAW_RECT(vector2(0.165f,y+0.012f),Size(0.235f,0.050f),RGBA(45,105,175,220));drawLabel(labels[i],0.070f,y,0.21f,i==selected?RGBA(255,255,255,255):RGBA(205,212,222,255));if(i==2||i==3||i==4)drawLabel(states[i]?"ON":"OFF",0.300f,y,0.17f,states[i]?RGBA(100,220,145,255):RGBA(255,190,95,255));}
+    drawLabel("SQUARE: APPLY   O: BACK",0.065f,0.755f,0.18f,RGBA(155,165,180,255));
+}
+void drawLightingLab(int selected,bool lowBeam,bool highBeam,bool indicators)
+{
+    const char* labels[5]={"Toggle headlights","Toggle high beams","Toggle left indicator","Toggle right indicator","Restore automatic lights"};
+    bool states[5]={lowBeam,highBeam,indicators,indicators,false};int i;
+    DRAW_RECT(vector2(0.165f,0.405f),Size(0.265f,0.485f),RGBA(8,12,20,245));
+    drawHeader("LIGHTING LAB","HEADLIGHTS & VEHICLE SIGNALS");
+    for(i=0;i<5;i++){float y=0.315f+(i*0.075f);if(i==selected)DRAW_RECT(vector2(0.165f,y+0.012f),Size(0.235f,0.060f),RGBA(45,105,175,220));drawLabel(labels[i],0.070f,y,0.20f,i==selected?RGBA(255,255,255,255):RGBA(205,212,222,255));if(i<4)drawLabel(states[i]?"ON":"OFF",0.300f,y,0.16f,states[i]?RGBA(100,220,145,255):RGBA(255,190,95,255));}
+    drawLabel("SQUARE: APPLY   O: BACK",0.065f,0.755f,0.18f,RGBA(155,165,180,255));
+}
+
 /* PS controller gameplay mapping: Square is the menu select input on this setup; Circle is back.
    Block gameplay actions while reading those same inputs for the menu. */
 void blockMenuControls()
@@ -150,6 +183,7 @@ void main()
 {
     bool menuOpen=false,upLatch=false,downLatch=false,showDetails=true;
     int page=PAGE_MAIN,selected=0,phoneTab=0,collectionCount=0,i;
+    bool boost=false,grip=false,tyreGuard=false,lowBeam=false,highBeam=false,indicators=false;
     Hash collection[COLLECTION_CAPACITY];float stickY;
     for(i=0;i<COLLECTION_CAPACITY;i++)collection[i]=0;
     print("GTA CONVERT STORY MODE TOOLS LOADED",5000);WAIT(1000);
@@ -160,21 +194,43 @@ void main()
         {
             blockMenuControls();
             stickY=GET_DISABLED_CONTROL_NORMAL(0,31);
-            if(stickY < -0.60f){downLatch=false;if(!upLatch){if(page==PAGE_MAIN){selected--;if(selected<0)selected=4;}else if(page==PAGE_PHONE){phoneTab--;if(phoneTab<0)phoneTab=2;}upLatch=true;}}
-            else if(stickY > 0.60f){upLatch=false;if(!downLatch){if(page==PAGE_MAIN){selected++;if(selected>4)selected=0;}else if(page==PAGE_PHONE){phoneTab++;if(phoneTab>2)phoneTab=0;}downLatch=true;}}
+            if(stickY < -0.60f){downLatch=false;if(!upLatch){if(page==PAGE_MAIN){selected--;if(selected<0)selected=6;}else if(page==PAGE_PHONE){phoneTab--;if(phoneTab<0)phoneTab=2;}else if(page==PAGE_VEHICLE_LAB){selected--;if(selected<0)selected=6;}else if(page==PAGE_LIGHTING_LAB){selected--;if(selected<0)selected=4;}upLatch=true;}}
+            else if(stickY > 0.60f){upLatch=false;if(!downLatch){if(page==PAGE_MAIN){selected++;if(selected>6)selected=0;}else if(page==PAGE_PHONE){phoneTab++;if(phoneTab>2)phoneTab=0;}else if(page==PAGE_VEHICLE_LAB){selected++;if(selected>6)selected=0;}else if(page==PAGE_LIGHTING_LAB){selected++;if(selected>4)selected=0;}downLatch=true;}}
             else{upLatch=false;downLatch=false;}
 
             /* Read the physical buttons in both on-foot and vehicle contexts. */
             if(menuBackPressed())
-            {if(page==PAGE_MAIN)menuOpen=false;else page=PAGE_MAIN;}
+            {if(page==PAGE_MAIN)menuOpen=false;else{page=PAGE_MAIN;selected=0;}}
             else if(menuSelectPressed())
             {
-                if(page==PAGE_MAIN){if(selected==0)page=PAGE_SCANNER;else if(selected==1)page=PAGE_COLLECTION;else if(selected==2)page=PAGE_WANTED;else if(selected==3)page=PAGE_PHONE;else page=PAGE_SETTINGS;}
+                if(page==PAGE_MAIN){if(selected==0)page=PAGE_SCANNER;else if(selected==1)page=PAGE_COLLECTION;else if(selected==2)page=PAGE_WANTED;else if(selected==3)page=PAGE_PHONE;else if(selected==4)page=PAGE_SETTINGS;else if(selected==5){page=PAGE_VEHICLE_LAB;selected=0;}else{page=PAGE_LIGHTING_LAB;selected=0;}}
                 else if(page==PAGE_SCANNER||page==PAGE_COLLECTION){Vehicle v=getPlayerVehicle();if(v!=0){collectionCount=addVehicleToCollection(GET_ENTITY_MODEL(v),collection,collectionCount);print("VEHICLE SAVED TO COLLECTION",1800);}else print("ENTER A VEHICLE FIRST",1800);}
                 else if(page==PAGE_PHONE){if(phoneTab==0)page=PAGE_SCANNER;else if(phoneTab==1)page=PAGE_COLLECTION;else page=PAGE_WANTED;}
                 else if(page==PAGE_SETTINGS)showDetails=!showDetails;
+                else if(page==PAGE_VEHICLE_LAB){
+                    Vehicle v=getPlayerVehicle();
+                    if(v!=0){
+                        if(selected==0){SET_VEHICLE_FIXED(v);SET_VEHICLE_DEFORMATION_FIXED(v);SET_VEHICLE_ENGINE_HEALTH(v,1000.0f);SET_VEHICLE_PETROL_TANK_HEALTH(v,1000.0f);print("VEHICLE REPAIRED",1800);}
+                        else if(selected==1){SET_VEHICLE_DIRT_LEVEL(v,0.0f);print("VEHICLE CLEANED",1800);}
+                        else if(selected==2){boost=!boost;_SET_VEHICLE_ENGINE_POWER_MULTIPLIER(v,boost?25.0f:0.0f);print(boost?"ENGINE BOOST ON":"ENGINE BOOST OFF",1800);}
+                        else if(selected==3){grip=!grip;SET_VEHICLE_REDUCE_GRIP(v,!grip);print(grip?"TRACTION ASSIST ON":"TRACTION ASSIST OFF",1800);}
+                        else if(selected==4){tyreGuard=!tyreGuard;SET_VEHICLE_TYRES_CAN_BURST(v,!tyreGuard);print(tyreGuard?"TYRE PROTECTION ON":"TYRE PROTECTION OFF",1800);}
+                        else if(selected==5){SET_VEHICLE_DEFORMATION_FIXED(v);print("BODY DEFORMATION FIXED",1800);}
+                        else{boost=false;grip=false;tyreGuard=false;_SET_VEHICLE_ENGINE_POWER_MULTIPLIER(v,0.0f);SET_VEHICLE_REDUCE_GRIP(v,false);SET_VEHICLE_TYRES_CAN_BURST(v,true);print("UPGRADES RESET",1800);}
+                    }else print("ENTER A VEHICLE FIRST",1800);
+                }
+                else if(page==PAGE_LIGHTING_LAB){
+                    Vehicle v=getPlayerVehicle();
+                    if(v!=0){
+                        if(selected==0){lowBeam=!lowBeam;SET_VEHICLE_LIGHTS(v,lowBeam?3:0);print(lowBeam?"HEADLIGHTS ON":"HEADLIGHTS OFF",1800);}
+                        else if(selected==1){highBeam=!highBeam;SET_VEHICLE_FULLBEAM(v,highBeam);print(highBeam?"HIGH BEAMS ON":"HIGH BEAMS OFF",1800);}
+                        else if(selected==2){indicators=!indicators;SET_VEHICLE_INDICATOR_LIGHTS(v,0,indicators);print("LEFT INDICATOR UPDATED",1800);}
+                        else if(selected==3){indicators=!indicators;SET_VEHICLE_INDICATOR_LIGHTS(v,1,indicators);print("RIGHT INDICATOR UPDATED",1800);}
+                        else{lowBeam=false;highBeam=false;indicators=false;SET_VEHICLE_FULLBEAM(v,false);SET_VEHICLE_LIGHTS(v,0);SET_VEHICLE_INDICATOR_LIGHTS(v,0,false);SET_VEHICLE_INDICATOR_LIGHTS(v,1,false);print("LIGHTS RESTORED",1800);}
+                    }else print("ENTER A VEHICLE FIRST",1800);
+                }
             }
-            if(menuOpen){if(page==PAGE_MAIN)drawMainMenu(selected);else if(page==PAGE_SCANNER)drawScanner(showDetails);else if(page==PAGE_COLLECTION)drawCollection(collection,collectionCount);else if(page==PAGE_WANTED)drawWantedList();else if(page==PAGE_PHONE)drawPhone(phoneTab,collectionCount,showDetails);else if(page==PAGE_SETTINGS)drawSettings(showDetails);}
+            if(menuOpen){if(page==PAGE_MAIN)drawMainMenu(selected);else if(page==PAGE_SCANNER)drawScanner(showDetails);else if(page==PAGE_COLLECTION)drawCollection(collection,collectionCount);else if(page==PAGE_WANTED)drawWantedList();else if(page==PAGE_PHONE)drawPhone(phoneTab,collectionCount,showDetails);else if(page==PAGE_SETTINGS)drawSettings(showDetails);else if(page==PAGE_VEHICLE_LAB)drawVehicleLab(selected,boost,grip,tyreGuard);else if(page==PAGE_LIGHTING_LAB)drawLightingLab(selected,lowBeam,highBeam,indicators);}
         }
         WAIT(0);
     }
