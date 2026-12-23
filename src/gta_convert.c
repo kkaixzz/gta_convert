@@ -75,14 +75,14 @@ void drawMainMenu(int s)
     drawLabel("Wanted Vehicle List",0.060f,0.360f,0.29f,s==2?RGBA(255,255,255,255):RGBA(205,212,222,255));
     drawLabel("Field Phone",0.060f,0.410f,0.29f,s==3?RGBA(255,255,255,255):RGBA(205,212,222,255));
     drawLabel("Settings",0.060f,0.460f,0.29f,s==4?RGBA(255,255,255,255):RGBA(205,212,222,255));
-    drawLabel("LEFT STICK: MOVE   X: SELECT   O: BACK",0.055f,0.540f,0.18f,RGBA(155,165,180,255));
+    drawLabel("LEFT STICK: MOVE   SQUARE: SELECT   O: BACK",0.055f,0.540f,0.18f,RGBA(155,165,180,255));
 }
 void drawScanner(bool details)
 {
     Vehicle v=getPlayerVehicle();
     DRAW_RECT(vector2(0.165f,0.390f),Size(0.265f,0.430f),RGBA(10,12,17,235));
     drawHeader("VEHICLE SCANNER","LIVE VEHICLE IDENTIFICATION");
-    if(v==0){drawLabel("NO VEHICLE DETECTED",0.065f,0.300f,0.30f,RGBA(255,190,95,255));drawLabel("Enter a vehicle to scan it.",0.065f,0.355f,0.24f,RGBA(220,225,235,255));drawLabel("X: SAVE TO COLLECTION",0.065f,0.690f,0.20f,RGBA(120,190,255,255));drawLabel("O: BACK",0.065f,0.735f,0.20f,RGBA(155,165,180,255));return;}
+    if(v==0){drawLabel("NO VEHICLE DETECTED",0.065f,0.300f,0.30f,RGBA(255,190,95,255));drawLabel("Enter a vehicle to scan it.",0.065f,0.355f,0.24f,RGBA(220,225,235,255));drawLabel("SQUARE: SAVE TO COLLECTION",0.065f,0.690f,0.20f,RGBA(120,190,255,255));drawLabel("O: BACK",0.065f,0.735f,0.20f,RGBA(155,165,180,255));return;}
     Hash model=GET_ENTITY_MODEL(v);
     drawLabel(getVehicleLabel(model),0.065f,0.285f,0.34f,RGBA(255,255,255,255));
     drawLabel("CLASS",0.065f,0.345f,0.19f,RGBA(145,160,180,255));
@@ -90,7 +90,7 @@ void drawScanner(bool details)
     drawLabel("SPEED KM/H",0.065f,0.395f,0.19f,RGBA(145,160,180,255));
     drawFloat(GET_ENTITY_SPEED(v)*3.6f,0,0.235f,0.392f,0.24f,RGBA(120,190,255,255));
     if(details){drawLabel("ENGINE",0.065f,0.445f,0.19f,RGBA(145,160,180,255));drawInteger((int)GET_VEHICLE_ENGINE_HEALTH(v),0.235f,0.442f,0.22f,RGBA(225,230,240,255));drawLabel("BODY",0.065f,0.490f,0.19f,RGBA(145,160,180,255));drawInteger((int)GET_VEHICLE_BODY_HEALTH(v),0.235f,0.487f,0.22f,RGBA(225,230,240,255));drawLabel("PASSENGERS",0.065f,0.535f,0.19f,RGBA(145,160,180,255));drawInteger(GET_VEHICLE_NUMBER_OF_PASSENGERS(v),0.235f,0.532f,0.22f,RGBA(225,230,240,255));}
-    drawLabel("X: SAVE THIS VEHICLE",0.065f,0.690f,0.20f,RGBA(120,190,255,255));drawLabel("O: BACK",0.065f,0.735f,0.20f,RGBA(155,165,180,255));
+    drawLabel("SQUARE: SAVE THIS VEHICLE",0.065f,0.690f,0.20f,RGBA(120,190,255,255));drawLabel("O: BACK",0.065f,0.735f,0.20f,RGBA(155,165,180,255));
 }
 int addVehicleToCollection(Hash model,Hash collection[COLLECTION_CAPACITY],int count)
 {
@@ -100,9 +100,9 @@ int addVehicleToCollection(Hash model,Hash collection[COLLECTION_CAPACITY],int c
 void drawCollection(Hash collection[COLLECTION_CAPACITY],int count)
 {
     int i;DRAW_RECT(vector2(0.165f,0.390f),Size(0.265f,0.430f),RGBA(10,12,17,235));drawHeader("VEHICLE COLLECTION","YOUR LOCALLY SAVED VEHICLES");
-    if(count==0){drawLabel("Your collection is empty.",0.065f,0.315f,0.25f,RGBA(220,225,235,255));drawLabel("Scan a vehicle and press X to add it.",0.065f,0.370f,0.20f,RGBA(155,165,180,255));}
+    if(count==0){drawLabel("Your collection is empty.",0.065f,0.315f,0.25f,RGBA(220,225,235,255));drawLabel("Scan a vehicle and press SQUARE to add it.",0.065f,0.370f,0.20f,RGBA(155,165,180,255));}
     else for(i=0;i<count;i++){drawInteger(i+1,0.065f,0.285f+(i*0.040f),0.20f,RGBA(120,190,255,255));drawLabel(getVehicleLabel(collection[i]),0.095f,0.285f+(i*0.040f),0.22f,RGBA(225,230,240,255));}
-    drawLabel("X: ADD CURRENT VEHICLE",0.065f,0.690f,0.18f,RGBA(120,190,255,255));drawLabel("O: BACK",0.065f,0.735f,0.20f,RGBA(155,165,180,255));
+    drawLabel("SQUARE: ADD CURRENT VEHICLE",0.065f,0.690f,0.18f,RGBA(120,190,255,255));drawLabel("O: BACK",0.065f,0.735f,0.20f,RGBA(155,165,180,255));
 }
 void drawWantedList()
 {
@@ -119,15 +119,15 @@ void drawPhone(int tab,int count,bool details)
     DRAW_RECT(vector2(0.165f,0.410f),Size(0.265f,0.490f),RGBA(8,12,20,245));drawHeader("FIELD OPERATIONS","GTA CONVERT MOBILE");
     drawLabel("FIELD PHONE",0.065f,0.285f,0.30f,RGBA(255,255,255,255));drawLabel("Choose an app",0.065f,0.335f,0.20f,RGBA(155,165,180,255));
     for(i=0;i<3;i++){float y=0.405f+(i*0.075f);if(i==tab)DRAW_RECT(vector2(0.165f,y+0.012f),Size(0.225f,0.060f),RGBA(45,105,175,220));drawLabel(tabs[i],0.080f,y,0.24f,i==tab?RGBA(255,255,255,255):RGBA(205,212,222,255));}
-    drawLabel("Saved vehicles",0.065f,0.655f,0.18f,RGBA(155,165,180,255));drawInteger(count,0.245f,0.652f,0.20f,RGBA(120,190,255,255));drawLabel(details?"Scanner detail: ON":"Scanner detail: OFF",0.065f,0.690f,0.17f,RGBA(155,165,180,255));drawLabel("X: OPEN APP   O: BACK",0.065f,0.755f,0.18f,RGBA(155,165,180,255));
+    drawLabel("Saved vehicles",0.065f,0.655f,0.18f,RGBA(155,165,180,255));drawInteger(count,0.245f,0.652f,0.20f,RGBA(120,190,255,255));drawLabel(details?"Scanner detail: ON":"Scanner detail: OFF",0.065f,0.690f,0.17f,RGBA(155,165,180,255));drawLabel("SQUARE: OPEN APP   O: BACK",0.065f,0.755f,0.18f,RGBA(155,165,180,255));
 }
 void drawSettings(bool details)
 {
     DRAW_RECT(vector2(0.165f,0.390f),Size(0.265f,0.430f),RGBA(10,12,17,235));drawHeader("SETTINGS","FIELD TOOL PREFERENCES");
-    drawLabel("Scanner vehicle condition details",0.065f,0.315f,0.20f,RGBA(225,230,240,255));drawLabel(details?"ON":"OFF",0.065f,0.380f,0.28f,details?RGBA(100,220,145,255):RGBA(255,190,95,255));drawLabel("Press X to toggle this setting.",0.065f,0.445f,0.19f,RGBA(155,165,180,255));drawLabel("O: BACK",0.065f,0.735f,0.20f,RGBA(155,165,180,255));
+    drawLabel("Scanner vehicle condition details",0.065f,0.315f,0.20f,RGBA(225,230,240,255));drawLabel(details?"ON":"OFF",0.065f,0.380f,0.28f,details?RGBA(100,220,145,255):RGBA(255,190,95,255));drawLabel("Press SQUARE to toggle this setting.",0.065f,0.445f,0.19f,RGBA(155,165,180,255));drawLabel("O: BACK",0.065f,0.735f,0.20f,RGBA(155,165,180,255));
 }
 
-/* PS controller gameplay mapping: X is jump (22), Circle is melee (140).
+/* PS controller gameplay mapping: Square is the menu select input on this setup; Circle is back.
    Block gameplay actions while reading those same inputs for the menu. */
 void blockMenuControls()
 {
@@ -136,7 +136,7 @@ void blockMenuControls()
 }
 bool menuSelectPressed()
 {
-    /* X is context-dependent: jump on foot, handbrake in a vehicle, or frontend accept. */
+    /* Square is mapped through the disabled gameplay controls detected on this setup. */
     return IS_DISABLED_CONTROL_JUST_PRESSED(0,22) ||
            IS_DISABLED_CONTROL_JUST_PRESSED(0,76) ||
            IS_DISABLED_CONTROL_JUST_PRESSED(0,201);
