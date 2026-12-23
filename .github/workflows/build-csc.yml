@@ -1,0 +1,45 @@
+name: Build experimental GTA V CSC
+
+on:
+  push:
+    paths:
+      - "src/**"
+      - ".github/workflows/build-csc.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-ps3-targeted-csc:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Download SC-CL sample toolchain
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://github.com/NativeFunction/SC-CL-SampleProject/archive/refs/heads/master.zip" -OutFile sccl.zip
+          Expand-Archive sccl.zip -DestinationPath toolchain
+          $root = Get-ChildItem toolchain -Directory | Select-Object -First 1
+          if (!(Test-Path "$($root.FullName)/bin/SC-CL.exe")) { throw "SC-CL.exe missing from sample toolchain" }
+          "SCROOT=$($root.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Compile GTAV script for PS3 target
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path build/out | Out-Null
+          & "$env:SCROOT/bin/SC-CL.exe" -platform=PS3 -target=GTAV -out-dir="$PWD/build/out" "$PWD/src/gta_convert.c" "$env:SCROOT/include/common.c" -- -I "$env:SCROOT/include/"
+          if ($LASTEXITCODE -ne 0) { throw "SC-CL compile failed with exit code $LASTEXITCODE" }
+          Get-ChildItem build/out -Recurse | Format-Table FullName,Length
+          $scripts = Get-ChildItem build/out -Recurse -File | Where-Object { $_.Extension -in ".csc", ".xsc", ".ysc" }
+          if (!$scripts) { throw "Compiler produced no recognized script output. Inspect build log." }
+          $scripts | Format-Table FullName,Length
+
+      - name: Upload compiled script artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gta-convert-experimental-ps3-target
+          path: build/out/**
+          if-no-files-found: error
