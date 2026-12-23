@@ -131,15 +131,13 @@ void drawSettings(bool details)
    Block gameplay actions while reading those same inputs for the menu. */
 void blockMenuControls()
 {
-    int controls[]={21,22,23,24,25,30,31,32,33,37,44,51,75,76,140,141,142,143,172,173,174,175,187,188,189,190,201,202,257,263,264};
-    int i;for(i=0;i<31;i++)DISABLE_CONTROL_ACTION(0,controls[i],true);
+    int controls[]={21,22,23,24,25,30,31,32,33,37,44,45,51,75,76,140,141,142,143,172,173,174,175,187,188,189,190,201,202,257,263,264};
+    int i;for(i=0;i<33;i++)DISABLE_CONTROL_ACTION(0,controls[i],true);
 }
 bool menuSelectPressed()
 {
     /* Square is mapped through the disabled gameplay controls detected on this setup. */
-    return IS_DISABLED_CONTROL_JUST_PRESSED(0,22) ||
-           IS_DISABLED_CONTROL_JUST_PRESSED(0,76) ||
-           IS_DISABLED_CONTROL_JUST_PRESSED(0,201);
+    return IS_DISABLED_CONTROL_JUST_PRESSED(0,45);
 }
 bool menuBackPressed()
 {
