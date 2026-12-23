@@ -5,17 +5,43 @@
 #include "common.h"
 
 /*
- * GTA Convert - startup diagnostic and interactive menu scaffold.
- * Clean-room implementation using the SC-CL sample project headers.
- * Compiled for the PS3 GTAV target. PS4 loader compatibility is unverified.
- *
- * Controls (GTA control IDs):
- *  INPUT_CONTEXT (51): open / close
- *  INPUT_FRONTEND_UP (172): previous option
- *  INPUT_FRONTEND_DOWN (173): next option
- *  INPUT_FRONTEND_ACCEPT (201): select
- *  INPUT_FRONTEND_CANCEL (202): close
+ * GTA Convert - visual menu prototype.
+ * Built with the SC-CL GTAV/PS3 profile. PS4 runtime compatibility
+ * remains unverified; this build is intended for controlled testing.
  */
+
+void drawLabel(const char* label, float x, float y, float scale, RGBA colour)
+{
+    SET_TEXT_FONT(0);
+    SET_TEXT_SCALE(0.0f, scale);
+    SET_TEXT_COLOUR(colour);
+    SET_TEXT_DROPSHADOW(1, RGBA(0, 0, 0, 220));
+    SET_TEXT_OUTLINE();
+    BEGIN_TEXT_COMMAND_DISPLAY_TEXT("STRING");
+    ADD_TEXT_COMPONENT_SUBSTRING_PLAYER_NAME(label);
+    END_TEXT_COMMAND_DISPLAY_TEXT(vector2(x, y));
+}
+
+void drawMenu(int selected)
+{
+    /* Main panel and header. */
+    DRAW_RECT(vector2(0.155f, 0.315f), Size(0.245f, 0.285f), RGBA(10, 12, 17, 225));
+    DRAW_RECT(vector2(0.155f, 0.190f), Size(0.245f, 0.060f), RGBA(20, 25, 34, 245));
+    DRAW_RECT(vector2(0.155f, 0.222f), Size(0.245f, 0.004f), RGBA(75, 155, 255, 255));
+
+    drawLabel("GTA CONVERT", 0.055f, 0.169f, 0.42f, RGBA(255, 255, 255, 255));
+    drawLabel("STORY MODE  |  MAIN MENU", 0.055f, 0.205f, 0.22f, RGBA(165, 180, 200, 255));
+
+    /* Selected row highlight. */
+    DRAW_RECT(vector2(0.155f, 0.267f + (selected * 0.047f)), Size(0.225f, 0.038f), RGBA(45, 105, 175, 220));
+
+    drawLabel("Vehicle Scanner", 0.060f, 0.255f, 0.30f, selected == 0 ? RGBA(255,255,255,255) : RGBA(205,212,222,255));
+    drawLabel("Vehicle Collection", 0.060f, 0.302f, 0.30f, selected == 1 ? RGBA(255,255,255,255) : RGBA(205,212,222,255));
+    drawLabel("Daily Wanted List", 0.060f, 0.349f, 0.30f, selected == 2 ? RGBA(255,255,255,255) : RGBA(205,212,222,255));
+    drawLabel("Settings", 0.060f, 0.396f, 0.30f, selected == 3 ? RGBA(255,255,255,255) : RGBA(205,212,222,255));
+
+    drawLabel("DPAD  UP/DOWN: MOVE     X: SELECT     O: CLOSE", 0.055f, 0.456f, 0.19f, RGBA(155, 165, 180, 255));
+}
 
 void main()
 {
@@ -23,7 +49,6 @@ void main()
     int selected = 0;
     int optionCount = 4;
 
-    /* One-time startup diagnostic. */
     print("GTA CONVERT LOADED", 5000);
     WAIT(1000);
 
@@ -60,24 +85,17 @@ void main()
             if (IS_CONTROL_JUST_PRESSED(0, 201))
             {
                 if (selected == 0)
-                    print("GTA CONVERT: VEHICLE SCANNER - NEXT BUILD", 2500);
+                    print("VEHICLE SCANNER - NOT IMPLEMENTED YET", 2500);
                 else if (selected == 1)
-                    print("GTA CONVERT: VEHICLE COLLECTION - NEXT BUILD", 2500);
+                    print("VEHICLE COLLECTION - NOT IMPLEMENTED YET", 2500);
                 else if (selected == 2)
-                    print("GTA CONVERT: DAILY WANTED LIST - NEXT BUILD", 2500);
+                    print("DAILY WANTED LIST - NOT IMPLEMENTED YET", 2500);
                 else
-                    print("GTA CONVERT: SETTINGS - NEXT BUILD", 2500);
+                    print("SETTINGS - NOT IMPLEMENTED YET", 2500);
                 WAIT(250);
             }
 
-            if (selected == 0)
-                print("GTA CONVERT MENU | > VEHICLE SCANNER | COLLECTION | WANTED LIST | SETTINGS", 1000);
-            else if (selected == 1)
-                print("GTA CONVERT MENU | VEHICLE SCANNER | > COLLECTION | WANTED LIST | SETTINGS", 1000);
-            else if (selected == 2)
-                print("GTA CONVERT MENU | VEHICLE SCANNER | COLLECTION | > WANTED LIST | SETTINGS", 1000);
-            else
-                print("GTA CONVERT MENU | VEHICLE SCANNER | COLLECTION | WANTED LIST | > SETTINGS", 1000);
+            drawMenu(selected);
         }
 
         WAIT(0);
