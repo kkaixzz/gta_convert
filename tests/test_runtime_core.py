@@ -80,3 +80,24 @@ def test_rejects_unknown_save_version(tmp_path):
     target.write_text(json.dumps({"version": 999}), encoding="utf-8")
     with pytest.raises(ValueError):
         WainkCore.load(target)
+
+
+
+def test_vehicle_registration_tracker_and_dashboard():
+    core = WainkCore(prices={"buffalo": 12000})
+    core.record_scan("vehicle", "buffalo")
+    core.mark_vehicle_acquired("buffalo")
+    core.set_vehicle_tracker("buffalo", True)
+    with pytest.raises(ValueError):
+        core.sell_vehicle("buffalo")
+    core.set_vehicle_tracker("buffalo", False)
+    assert core.dashboard()["vehicles_collected"] == 1
+
+
+def test_inventory_add_and_consume():
+    core = WainkCore()
+    assert core.add_item("scanner_battery", 2) == 2
+    assert core.consume_item("scanner_battery") == 1
+    assert core.consume_item("scanner_battery") == 0
+    with pytest.raises(ValueError):
+        core.consume_item("scanner_battery")
