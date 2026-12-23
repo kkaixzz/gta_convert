@@ -36,7 +36,7 @@ jobs:
           if (!(Test-Path $source)) { throw "Source file missing: $source" }
           Push-Location "$env:SCROOT/projects/example"
           try {
-            & "$env:SCROOT/bin/SC-CL.exe" -platform=PS3 -target=GTAV -out-dir="$out" -name=gta_convert "$source" -- -I "$env:SCROOT/include/"
+            & "$env:SCROOT/bin/SC-CL.exe" -platform=PS3 -target=GTAV -out-dir="$out" -name=gta_convert "$source" "$env:SCROOT/include/common.c" -- -I "$env:SCROOT/include/"
             $code = $LASTEXITCODE
           }
           finally {
