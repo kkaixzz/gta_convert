@@ -43,6 +43,10 @@ jobs:
             Pop-Location
           }
           if ($code -ne 0) { throw "SC-CL compile failed with exit code $code" }
+          $generated = Join-Path $repo "build/outgta_convert.csc"
+          if (Test-Path $generated) {
+            Copy-Item $generated (Join-Path $out "gta_convert.csc") -Force
+          }
           Write-Host "Compiler output directory:"
           Get-ChildItem $out -Force -Recurse | Format-Table FullName,Length
           $scripts = Get-ChildItem $out -Recurse -File | Where-Object { $_.Extension -in ".csc", ".xsc", ".ysc" }
