@@ -1,4 +1,4 @@
-name: Build experimental GTA V CSC
+name: Build experimental GTA V Realism Menu CSC
 
 on:
   push:
@@ -26,26 +26,26 @@ jobs:
           if (!(Test-Path "$($root.FullName)/bin/SC-CL.exe")) { throw "SC-CL.exe missing from sample toolchain" }
           "SCROOT=$($root.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append
 
-      - name: Compile GTA V script for PS3 target
+      - name: Compile Realism Menu for PS3 target
         shell: pwsh
         run: |
           $repo = $PWD.Path
           $out = Join-Path $repo "build/out"
-          $source = Join-Path $repo "src/gta_convert.c"
+          $source = Join-Path $repo "src/realism_menu.c"
           New-Item -ItemType Directory -Force -Path $out | Out-Null
           if (!(Test-Path $source)) { throw "Source file missing: $source" }
           Push-Location "$env:SCROOT/projects/example"
           try {
-            & "$env:SCROOT/bin/SC-CL.exe" -platform=PS3 -target=GTAV -out-dir="$out" -name=gta_convert "$source" "$env:SCROOT/include/common.c" -- -I "$env:SCROOT/include/"
+            & "$env:SCROOT/bin/SC-CL.exe" -platform=PS3 -target=GTAV -out-dir="$out" -name=realism_menu "$source" "$env:SCROOT/include/common.c" -- -I "$env:SCROOT/include/"
             $code = $LASTEXITCODE
           }
           finally {
             Pop-Location
           }
           if ($code -ne 0) { throw "SC-CL compile failed with exit code $code" }
-          $generated = Join-Path $repo "build/outgta_convert.csc"
+          $generated = Join-Path $repo "build/outrealism_menu.csc"
           if (Test-Path $generated) {
-            Copy-Item $generated (Join-Path $out "gta_convert.csc") -Force
+            Copy-Item $generated (Join-Path $out "realism_menu.csc") -Force
           }
           $scripts = Get-ChildItem $out -Recurse -File | Where-Object { $_.Extension -eq ".csc" }
           if (!$scripts) {
@@ -57,10 +57,10 @@ jobs:
           if ($scripts.Count -gt 1) { throw "Expected one CSC output, found multiple." }
           "CSC_PATH=$($scripts[0].FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append
 
-      - name: Upload CSC artifact
+      - name: Upload Realism Menu CSC artifact
         uses: actions/upload-artifact@v4
         with:
-          name: gta-convert-experimental-ps3-csc
+          name: gta-realism-menu-experimental-ps3-csc
           path: ${{ env.CSC_PATH }}
           if-no-files-found: error
 
@@ -68,12 +68,12 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest-csc
-          name: Latest GTA Convert CSC
+          name: Latest GTA V Realism Menu CSC
           prerelease: true
           make_latest: false
           files: ${{ env.CSC_PATH }}
           fail_on_unmatched_files: true
           overwrite_files: true
           body: |
-            Experimental GTA V script compiled for the PS3 target.
+            Experimental GTA V Realism Menu compiled for the PS3 target.
             PS4 loader compatibility is unverified.
