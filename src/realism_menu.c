@@ -12,6 +12,13 @@ void drawLabel(const char* label,float x,float y,float scale,RGBA colour)
     ADD_TEXT_COMPONENT_SUBSTRING_PLAYER_NAME(label);
     END_TEXT_COMMAND_DISPLAY_TEXT(vector2(x,y));
 }
+const char* rateText(float rate)
+{
+    const char* values[12]={"x0.25","x0.50","x0.75","x1.00","x1.25","x1.50","x1.75","x2.00","x2.25","x2.50","x2.75","x3.00"};
+    int index=(int)(rate*4.0f+0.5f)-1;
+    if(index<0)index=0;if(index>11)index=11;
+    return values[index];
+}
 void drawMenu(int page,int selected,bool left,bool right,bool hazards,bool trafficEnabled,bool immersionEnabled,bool fuelEnabled,float consumptionRate,float refillRate)
 {
     DRAW_RECT(vector2(0.165f,0.405f),Size(0.265f,0.365f),RGBA(10,12,17,240));
@@ -62,8 +69,8 @@ void drawMenu(int page,int selected,bool left,bool right,bool hazards,bool traff
             if(i==selected)DRAW_RECT(vector2(0.165f,y+0.010f),Size(0.235f,0.050f),RGBA(45,105,175,220));
             drawLabel(names[i],0.075f,y,0.205f,i==selected?RGBA(255,255,255,255):RGBA(205,212,222,255));
             if(i==0)drawLabel(fuelEnabled?"ON":"OFF",0.300f,y,0.18f,fuelEnabled?RGBA(100,220,145,255):RGBA(170,175,185,255));
-            if(i==1||i==2){char rate[16];snprintf(rate,16,"x%.2f",consumptionRate);drawLabel(rate,0.300f,y,0.18f,RGBA(180,195,215,255));}
-            if(i==3||i==4){char rate[16];snprintf(rate,16,"x%.2f",refillRate);drawLabel(rate,0.300f,y,0.18f,RGBA(180,195,215,255));}
+            if(i==1||i==2)drawLabel(rateText(consumptionRate),0.300f,y,0.18f,RGBA(180,195,215,255));
+            if(i==3||i==4)drawLabel(rateText(refillRate),0.300f,y,0.18f,RGBA(180,195,215,255));
         }
         drawLabel("D-PAD RIGHT: REFUEL AT STATION",0.065f,0.635f,0.15f,RGBA(155,165,180,255));
         drawLabel("SQUARE: SELECT   O: BACK",0.065f,0.665f,0.15f,RGBA(155,165,180,255));
@@ -127,8 +134,9 @@ void updateDrivingImmersion(Vehicle vehicle,float steer,bool* autoLeft,bool* aut
 
 void drawFuelGauge(float fuel)
 {
-    char label[32];
-    snprintf(label,32,"FUEL  %d%%",(int)fuel);
+    char label[16]="FUEL  000%";
+    int value=(int)fuel;if(value<0)value=0;if(value>100)value=100;
+    label[6]=(char)(48+(value/100));label[7]=(char)(48+((value/10)%10));label[8]=(char)(48+(value%10));
     DRAW_RECT(vector2(0.875f,0.885f),Size(0.145f,0.052f),RGBA(8,12,18,190));
     drawLabel(label,0.815f,0.870f,0.23f,fuel>20.0f?RGBA(245,245,245,255):RGBA(255,105,90,255));
 }
@@ -149,7 +157,7 @@ bool nearFuelStation(vector3 p)
     return false;
 }
 Blip fuelBlips[12];
-Blip fuelBlips[12];
+bool stationBlipsCreated=false;
 void createFuelStationBlips(bool visible)
 {
     if(!stationBlipsCreated)fuelBlips[0]=ADD_BLIP_FOR_COORD(vector3(-724.0f,-935.0f,19.0f));
@@ -181,7 +189,7 @@ void createFuelStationBlips(bool visible)
     bool menuOpen=false,upLatch=false,downLatch=false;
     bool left=false,right=false,hazards=false;
     bool autoLeft=false,autoRight=false;
-    bool trafficEnabled=true,immersionEnabled=true,fuelEnabled=false,stationBlipsCreated=false;
+    bool trafficEnabled=true,immersionEnabled=true,fuelEnabled=false;
     int page=0,selected=0,neutralSince=0,lastFuelTick=0;
     float consumptionRate=1.0f,refillRate=1.0f,fuelLevel=100.0f;
     float stickY,steer;Vehicle v;Ped player;vector3 playerPos;
