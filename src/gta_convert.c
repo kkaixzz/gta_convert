@@ -12,18 +12,13 @@ void drawLabel(const char* label,float x,float y,float scale,RGBA colour)
     ADD_TEXT_COMPONENT_SUBSTRING_PLAYER_NAME(label);
     END_TEXT_COMMAND_DISPLAY_TEXT(vector2(x,y));
 }
-void drawStatus(const char* label,bool on,float y)
-{
-    drawLabel(label,0.075f,y,0.28f,RGBA(230,235,245,255));
-    drawLabel(on?"ON":"OFF",0.300f,y,0.22f,on?RGBA(100,220,145,255):RGBA(170,175,185,255));
-}
 void drawMenu(int selected,bool left,bool right,bool hazards)
 {
     DRAW_RECT(vector2(0.165f,0.405f),Size(0.265f,0.365f),RGBA(10,12,17,240));
     DRAW_RECT(vector2(0.165f,0.235f),Size(0.265f,0.065f),RGBA(20,25,34,245));
     DRAW_RECT(vector2(0.165f,0.270f),Size(0.265f,0.004f),RGBA(75,155,255,255));
-    drawLabel("SIGNAL CONTROL",0.065f,0.210f,0.36f,RGBA(255,255,255,255));
-    drawLabel("VEHICLE INDICATORS  |  STORY MODE",0.065f,0.250f,0.17f,RGBA(165,180,200,255));
+    drawLabel("REALISM CONTROL",0.065f,0.210f,0.36f,RGBA(255,255,255,255));
+    drawLabel("SIGNALS  |  STORY MODE",0.065f,0.250f,0.17f,RGBA(165,180,200,255));
     const char* names[4]={"Left indicator","Right indicator","Hazard lights","All signals OFF"};
     bool states[3]={left,right,hazards};
     int i;
@@ -58,19 +53,83 @@ void applySignals(Vehicle v,bool left,bool right)
     SET_VEHICLE_INDICATOR_LIGHTS(v,0,left);
     SET_VEHICLE_INDICATOR_LIGHTS(v,1,right);
 }
+
+/* Apply a calmer, more predictable driving style to one nearby ambient vehicle
+   at a time. This only affects NPC-driven vehicles, never the player's vehicle. */
+void updateAmbientTraffic(Ped player,vector3 playerPos)
+{
+    Vehicle trafficVehicle;
+    Ped driver;
+    trafficVehicle=GET_RANDOM_VEHICLE_IN_SPHERE(playerPos,55.0f,0,70);
+    if(trafficVehicle==0)return;
+    if(trafficVehicle==GET_VEHICLE_PED_IS_IN(player,false))return;
+    driver=GET_PED_IN_VEHICLE_SEAT(trafficVehicle,-1);
+    if(driver==0 || driver==player || !DOES_ENTITY_EXIST(driver))return;
+    if(IS_PED_IN_ANY_VEHICLE(driver,false)){
+        SET_DRIVE_TASK_DRIVING_STYLE(driver,786603);
+        SET_DRIVE_TASK_CRUISE_SPEED(driver,18.0f);
+    }
+}
+
+/* Turn indicators follow deliberate steering input and cancel after the
+   steering input returns to centre. GTA control 59 is vehicle steering. */
+void updateDrivingImmersion(Vehicle vehicle,float steer,bool* autoLeft,bool* autoRight,int* neutralSince)
+{
+    int now=GET_GAME_TIMER();
+    if(steer < -0.38f){
+        *autoLeft=true;*autoRight=false;*neutralSince=0;
+        SET_VEHICLE_INDICATOR_LIGHTS(vehicle,0,true);
+        SET_VEHICLE_INDICATOR_LIGHTS(vehicle,1,false);
+    }else if(steer > 0.38f){
+        *autoRight=true;*autoLeft=false;*neutralSince=0;
+        SET_VEHICLE_INDICATOR_LIGHTS(vehicle,0,false);
+        SET_VEHICLE_INDICATOR_LIGHTS(vehicle,1,true);
+    }else if(*autoLeft || *autoRight){
+        if(*neutralSince==0)*neutralSince=now;
+        if(now-*neutralSince>650){
+            *autoLeft=false;*autoRight=false;*neutralSince=0;
+            SET_VEHICLE_INDICATOR_LIGHTS(vehicle,0,false);
+            SET_VEHICLE_INDICATOR_LIGHTS(vehicle,1,false);
+        }
+    }
+}
+
 void main()
 {
     bool menuOpen=false,upLatch=false,downLatch=false;
     bool left=false,right=false,hazards=false;
-    int selected=0;float stickY;Vehicle v;
-    print("SIGNAL CONTROL LOADED",4000);WAIT(1000);
+    bool autoLeft=false,autoRight=false;
+    int selected=0,trafficUpdateAt=0,neutralSince=0;
+    float stickY,steer;Vehicle v;Ped player;vector3 playerPos;
+    print("REALISM CONTROL LOADED",4000);WAIT(1000);
     while(true)
     {
-        /* Open only when L1 (weapon wheel) and R3 (look behind) are pressed together. */
+        player=GET_PLAYER_PED(PLAYER_ID());
         if(!menuOpen && ((IS_CONTROL_PRESSED(0,37) && IS_CONTROL_JUST_PRESSED(0,26)) ||
                          (IS_CONTROL_PRESSED(0,26) && IS_CONTROL_JUST_PRESSED(0,37)))){
             menuOpen=true;selected=0;upLatch=false;downLatch=false;
         }
+
+        if(!menuOpen && player!=0 && IS_PED_IN_ANY_VEHICLE(player,false)){
+            v=GET_VEHICLE_PED_IS_IN(player,false);
+            if(v!=0){
+                steer=GET_CONTROL_NORMAL(0,59);
+                if(!left && !right && !hazards)
+                    updateDrivingImmersion(v,steer,&autoLeft,&autoRight,&neutralSince);
+                else {autoLeft=false;autoRight=false;neutralSince=0;}
+            }
+        }else if(!menuOpen){
+            autoLeft=false;autoRight=false;neutralSince=0;
+        }
+
+        if(!menuOpen){
+            if(GET_GAME_TIMER()-trafficUpdateAt>3000){
+                playerPos=GET_ENTITY_COORDS(player,true);
+                updateAmbientTraffic(player,playerPos);
+                trafficUpdateAt=GET_GAME_TIMER();
+            }
+        }
+
         if(menuOpen){
             blockMenuControls();
             stickY=GET_DISABLED_CONTROL_NORMAL(0,31);
@@ -83,20 +142,20 @@ void main()
             }else{upLatch=false;downLatch=false;}
             if(menuBackPressed())menuOpen=false;
             else if(menuSelectPressed()){
-                v=GET_VEHICLE_PED_IS_IN(GET_PLAYER_PED(PLAYER_ID()),false);
-                if(v==0||!IS_PED_IN_ANY_VEHICLE(GET_PLAYER_PED(PLAYER_ID()),false)){
+                v=GET_VEHICLE_PED_IS_IN(player,false);
+                if(v==0||!IS_PED_IN_ANY_VEHICLE(player,false)){
                     print("ENTER A VEHICLE FIRST",1800);
                 }else if(selected==0){
-                    left=!left;right=false;hazards=false;applySignals(v,left,false);
+                    left=!left;right=false;hazards=false;autoLeft=false;autoRight=false;applySignals(v,left,false);
                     print(left?"LEFT INDICATOR ON":"LEFT INDICATOR OFF",1800);
                 }else if(selected==1){
-                    right=!right;left=false;hazards=false;applySignals(v,false,right);
+                    right=!right;left=false;hazards=false;autoLeft=false;autoRight=false;applySignals(v,false,right);
                     print(right?"RIGHT INDICATOR ON":"RIGHT INDICATOR OFF",1800);
                 }else if(selected==2){
-                    hazards=!hazards;left=false;right=false;applySignals(v,hazards,hazards);
+                    hazards=!hazards;left=false;right=false;autoLeft=false;autoRight=false;applySignals(v,hazards,hazards);
                     print(hazards?"HAZARD LIGHTS ON":"HAZARD LIGHTS OFF",1800);
                 }else{
-                    left=false;right=false;hazards=false;applySignals(v,false,false);
+                    left=false;right=false;hazards=false;autoLeft=false;autoRight=false;applySignals(v,false,false);
                     print("ALL SIGNALS OFF",1800);
                 }
             }
