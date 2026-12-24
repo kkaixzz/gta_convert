@@ -43,7 +43,7 @@ void drawMenu(int page,int selected,bool left,bool right,bool hazards,bool traff
         drawLabel("SQUARE: SELECT   O: BACK",0.065f,0.625f,0.17f,RGBA(155,165,180,255));
     }else{
         drawLabel("REALISTIC DRIVING",0.065f,0.210f,0.32f,RGBA(255,255,255,255));
-        const char* names[2]={"Calmer NPC traffic","Steering indicators"};
+        const char* names[2]={"Atlanta Traffic","Steering indicators"};
         bool states[2]={trafficEnabled,immersionEnabled};
         int i;
         for(i=0;i<2;i++){
@@ -78,21 +78,14 @@ void applySignals(Vehicle v,bool left,bool right)
     SET_VEHICLE_INDICATOR_LIGHTS(v,1,right);
 }
 
-/* Apply a calmer, more predictable driving style to one nearby ambient vehicle
-   at a time. This only affects NPC-driven vehicles, never the player's vehicle. */
-void updateAmbientTraffic(Ped player,vector3 playerPos)
+/* Increase ambient vehicle generation every frame. The game still chooses
+   vehicle models and routes, so this raises city traffic without forcing one
+   specific car type or changing NPC driving speed. */
+void updateAtlantaTraffic()
 {
-    Vehicle trafficVehicle;
-    Ped driver;
-    trafficVehicle=GET_RANDOM_VEHICLE_IN_SPHERE(playerPos,55.0f,0,70);
-    if(trafficVehicle==0)return;
-    if(trafficVehicle==GET_VEHICLE_PED_IS_IN(player,false))return;
-    driver=GET_PED_IN_VEHICLE_SEAT(trafficVehicle,-1);
-    if(driver==0 || driver==player || !DOES_ENTITY_EXIST(driver))return;
-    if(IS_PED_IN_ANY_VEHICLE(driver,false)){
-        SET_DRIVE_TASK_DRIVING_STYLE(driver,786603);
-        SET_DRIVE_TASK_CRUISE_SPEED(driver,18.0f);
-    }
+    SET_VEHICLE_DENSITY_MULTIPLIER_THIS_FRAME(2.0f);
+    SET_RANDOM_VEHICLE_DENSITY_MULTIPLIER_THIS_FRAME(2.0f);
+    SET_PARKED_VEHICLE_DENSITY_MULTIPLIER_THIS_FRAME(1.5f);
 }
 
 /* Turn indicators follow deliberate steering input and cancel after the
@@ -124,7 +117,7 @@ void main()
     bool left=false,right=false,hazards=false;
     bool autoLeft=false,autoRight=false;
     bool trafficEnabled=true,immersionEnabled=true;
-    int page=0,selected=0,trafficUpdateAt=0,neutralSince=0;
+    int page=0,selected=0,neutralSince=0;
     float stickY,steer;Vehicle v;Ped player;vector3 playerPos;
     print("REALISM CONTROL LOADED",4000);WAIT(1000);
     while(true)
@@ -147,13 +140,9 @@ void main()
             autoLeft=false;autoRight=false;neutralSince=0;
         }
 
-        if(!menuOpen){
-            if(trafficEnabled && GET_GAME_TIMER()-trafficUpdateAt>3000){
-                playerPos=GET_ENTITY_COORDS(player,true);
-                updateAmbientTraffic(player,playerPos);
-                trafficUpdateAt=GET_GAME_TIMER();
-            }
-        }
+        /* Density natives are frame-based. Calling them every frame is
+           required; a timer-based one-off call has no lasting effect. */
+        if(trafficEnabled)updateAtlantaTraffic();
 
         if(menuOpen){
             blockMenuControls();
@@ -171,7 +160,7 @@ void main()
             }else if(menuSelectPressed()){
                 if(page==0){page=selected==0?1:2;selected=0;}
                 else if(page==2){
-                    if(selected==0){trafficEnabled=!trafficEnabled;print(trafficEnabled?"NPC TRAFFIC ON":"NPC TRAFFIC OFF",1800);}
+                    if(selected==0){trafficEnabled=!trafficEnabled;print(trafficEnabled?"ATLANTA TRAFFIC ON":"ATLANTA TRAFFIC OFF",1800);}
                     else{immersionEnabled=!immersionEnabled;autoLeft=false;autoRight=false;neutralSince=0;print(immersionEnabled?"STEERING INDICATORS ON":"STEERING INDICATORS OFF",1800);}
                 }else{
                 v=GET_VEHICLE_PED_IS_IN(player,false);
