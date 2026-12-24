@@ -62,7 +62,7 @@ void drawMenu(int page,int selected,bool left,bool right,bool hazards,bool traff
         drawLabel("SQUARE: TOGGLE   O: BACK",0.065f,0.625f,0.17f,RGBA(155,165,180,255));
     }else{
         drawLabel("FUEL SYSTEM",0.065f,0.210f,0.36f,RGBA(255,255,255,255));
-        const char* names[6]={"Fuel system","Consumption -","Consumption +","Refill speed -","Refill speed +","Refuel vehicle"};
+        const char* names[6]={"Fuel system","Consumption -","Consumption +","Refill speed -","Refill speed +","Refuel at station"};
         int i;
         for(i=0;i<6;i++){
             float y=0.300f+(i*0.052f);
@@ -72,7 +72,7 @@ void drawMenu(int page,int selected,bool left,bool right,bool hazards,bool traff
             if(i==1||i==2)drawLabel(rateText(consumptionRate),0.300f,y,0.18f,RGBA(180,195,215,255));
             if(i==3||i==4)drawLabel(rateText(refillRate),0.300f,y,0.18f,RGBA(180,195,215,255));
         }
-        drawLabel("REFUEL ONLY WHEN NEAR A STATION",0.065f,0.635f,0.14f,RGBA(155,165,180,255));
+        drawLabel("PARK NEAR STATION, THEN SELECT REFUEL",0.065f,0.635f,0.14f,RGBA(155,165,180,255));
         drawLabel("SQUARE: SELECT   O: BACK",0.065f,0.665f,0.15f,RGBA(155,165,180,255));
     }
 }
