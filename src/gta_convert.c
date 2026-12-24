@@ -38,8 +38,8 @@ void drawMenu(int selected,bool left,bool right,bool hazards)
 }
 void blockMenuControls()
 {
-    int controls[]={21,22,23,24,25,30,31,32,33,37,44,45,51,75,76,140,141,142,143,172,173,174,175,187,188,189,190,201,202,257,263,264};
-    int i;for(i=0;i<33;i++)DISABLE_CONTROL_ACTION(0,controls[i],true);
+    int controls[]={19,21,22,23,24,25,26,30,31,32,33,37,44,45,51,75,76,140,141,142,143,172,173,174,175,187,188,189,190,201,202,257,263,264};
+    int i;for(i=0;i<35;i++)DISABLE_CONTROL_ACTION(0,controls[i],true);
 }
 bool menuSelectPressed()
 {
@@ -66,7 +66,9 @@ void main()
     print("SIGNAL CONTROL LOADED",4000);WAIT(1000);
     while(true)
     {
-        if(!menuOpen&&IS_CONTROL_JUST_PRESSED(0,51)){
+        /* Open only when L1 (weapon wheel) and R3 (look behind) are pressed together. */
+        if(!menuOpen && ((IS_CONTROL_PRESSED(0,37) && IS_CONTROL_JUST_PRESSED(0,26)) ||
+                         (IS_CONTROL_PRESSED(0,26) && IS_CONTROL_JUST_PRESSED(0,37)))){
             menuOpen=true;selected=0;upLatch=false;downLatch=false;
         }
         if(menuOpen){
