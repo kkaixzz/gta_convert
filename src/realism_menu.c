@@ -192,7 +192,7 @@ void createFuelStationBlips(bool visible)
     bool trafficEnabled=true,immersionEnabled=true,fuelEnabled=false;
     int page=0,selected=0,neutralSince=0,lastFuelTick=0;
     float consumptionRate=1.0f,refillRate=1.0f,fuelLevel=100.0f;
-    float stickY,steer;Vehicle v;Ped player;vector3 playerPos;
+    float stickY,steer;Vehicle v,fuelVehicle=0;Ped player;vector3 playerPos;
     print("REALISM CONTROL LOADED",4000);WAIT(1000);
     while(true)
     {
@@ -221,19 +221,19 @@ void createFuelStationBlips(bool visible)
             v=GET_VEHICLE_PED_IS_IN(player,false);
             if(v!=0){
                 int now=GET_GAME_TIMER();
-                fuelLevel=GET_VEHICLE_FUEL_LEVEL(v);
+                if(v!=fuelVehicle){fuelVehicle=v;fuelLevel=100.0f;lastFuelTick=now;}
                 if(lastFuelTick==0)lastFuelTick=now;
                 if(now-lastFuelTick>=1000){
                     float elapsed=(float)(now-lastFuelTick)/1000.0f;
                     float speed=GET_ENTITY_SPEED(v);
                     float drain=(speed>1.0f?0.075f:0.012f)*consumptionRate*elapsed;
                     fuelLevel-=drain;if(fuelLevel<0.0f)fuelLevel=0.0f;
-                    SET_VEHICLE_FUEL_LEVEL(v,fuelLevel);lastFuelTick=now;
+                    lastFuelTick=now;
                 }
                 drawFuelGauge(fuelLevel);
                 if(nearFuelStation(GET_ENTITY_COORDS(v,true)) && IS_CONTROL_JUST_PRESSED(0,175)){
                     fuelLevel+=refillRate*5.0f;if(fuelLevel>100.0f)fuelLevel=100.0f;
-                    SET_VEHICLE_FUEL_LEVEL(v,fuelLevel);print("REFUELING",900);
+                    print("REFUELING",900);
                 }
             }
         }else lastFuelTick=0;
