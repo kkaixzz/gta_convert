@@ -12,24 +12,48 @@ void drawLabel(const char* label,float x,float y,float scale,RGBA colour)
     ADD_TEXT_COMPONENT_SUBSTRING_PLAYER_NAME(label);
     END_TEXT_COMMAND_DISPLAY_TEXT(vector2(x,y));
 }
-void drawMenu(int selected,bool left,bool right,bool hazards)
+void drawMenu(int page,int selected,bool left,bool right,bool hazards,bool trafficEnabled,bool immersionEnabled)
 {
     DRAW_RECT(vector2(0.165f,0.405f),Size(0.265f,0.365f),RGBA(10,12,17,240));
     DRAW_RECT(vector2(0.165f,0.235f),Size(0.265f,0.065f),RGBA(20,25,34,245));
     DRAW_RECT(vector2(0.165f,0.270f),Size(0.265f,0.004f),RGBA(75,155,255,255));
-    drawLabel("REALISM CONTROL",0.065f,0.210f,0.36f,RGBA(255,255,255,255));
-    drawLabel("SIGNALS  |  STORY MODE",0.065f,0.250f,0.17f,RGBA(165,180,200,255));
-    const char* names[4]={"Left indicator","Right indicator","Hazard lights","All signals OFF"};
-    bool states[3]={left,right,hazards};
-    int i;
-    for(i=0;i<4;i++){
-        float y=0.340f+(i*0.065f);
-        if(i==selected)DRAW_RECT(vector2(0.165f,y+0.012f),Size(0.235f,0.052f),RGBA(45,105,175,220));
-        drawLabel(names[i],0.075f,y,0.25f,i==selected?RGBA(255,255,255,255):RGBA(205,212,222,255));
-        if(i<3)drawLabel(states[i]?"ON":"OFF",0.300f,y,0.18f,states[i]?RGBA(100,220,145,255):RGBA(170,175,185,255));
+    if(page==0){
+        drawLabel("REALISM MENU",0.065f,0.210f,0.36f,RGBA(255,255,255,255));
+        drawLabel("SELECT A CATEGORY",0.065f,0.250f,0.17f,RGBA(165,180,200,255));
+        const char* names[2]={"Signal Control","Realistic Driving"};
+        int i;
+        for(i=0;i<2;i++){
+            float y=0.365f+(i*0.085f);
+            if(i==selected)DRAW_RECT(vector2(0.165f,y+0.012f),Size(0.235f,0.060f),RGBA(45,105,175,220));
+            drawLabel(names[i],0.075f,y,0.25f,i==selected?RGBA(255,255,255,255):RGBA(205,212,222,255));
+        }
+        drawLabel("LEFT STICK: MOVE   SQUARE: OPEN",0.065f,0.625f,0.17f,RGBA(155,165,180,255));
+        drawLabel("O: CLOSE",0.065f,0.665f,0.17f,RGBA(155,165,180,255));
+    }else if(page==1){
+        drawLabel("SIGNAL CONTROL",0.065f,0.210f,0.36f,RGBA(255,255,255,255));
+        const char* names[4]={"Left indicator","Right indicator","Hazard lights","All signals OFF"};
+        bool states[3]={left,right,hazards};
+        int i;
+        for(i=0;i<4;i++){
+            float y=0.340f+(i*0.065f);
+            if(i==selected)DRAW_RECT(vector2(0.165f,y+0.012f),Size(0.235f,0.052f),RGBA(45,105,175,220));
+            drawLabel(names[i],0.075f,y,0.25f,i==selected?RGBA(255,255,255,255):RGBA(205,212,222,255));
+            if(i<3)drawLabel(states[i]?"ON":"OFF",0.300f,y,0.18f,states[i]?RGBA(100,220,145,255):RGBA(170,175,185,255));
+        }
+        drawLabel("SQUARE: SELECT   O: BACK",0.065f,0.625f,0.17f,RGBA(155,165,180,255));
+    }else{
+        drawLabel("REALISTIC DRIVING",0.065f,0.210f,0.32f,RGBA(255,255,255,255));
+        const char* names[2]={"Calmer NPC traffic","Steering indicators"};
+        bool states[2]={trafficEnabled,immersionEnabled};
+        int i;
+        for(i=0;i<2;i++){
+            float y=0.365f+(i*0.085f);
+            if(i==selected)DRAW_RECT(vector2(0.165f,y+0.012f),Size(0.235f,0.060f),RGBA(45,105,175,220));
+            drawLabel(names[i],0.075f,y,0.23f,i==selected?RGBA(255,255,255,255):RGBA(205,212,222,255));
+            drawLabel(states[i]?"ON":"OFF",0.300f,y,0.18f,states[i]?RGBA(100,220,145,255):RGBA(170,175,185,255));
+        }
+        drawLabel("SQUARE: TOGGLE   O: BACK",0.065f,0.625f,0.17f,RGBA(155,165,180,255));
     }
-    drawLabel("LEFT STICK: MOVE   SQUARE: SELECT",0.065f,0.625f,0.17f,RGBA(155,165,180,255));
-    drawLabel("O: CLOSE",0.065f,0.665f,0.17f,RGBA(155,165,180,255));
 }
 void blockMenuControls()
 {
@@ -99,7 +123,8 @@ void main()
     bool menuOpen=false,upLatch=false,downLatch=false;
     bool left=false,right=false,hazards=false;
     bool autoLeft=false,autoRight=false;
-    int selected=0,trafficUpdateAt=0,neutralSince=0;
+    bool trafficEnabled=true,immersionEnabled=true;
+    int page=0,selected=0,trafficUpdateAt=0,neutralSince=0;
     float stickY,steer;Vehicle v;Ped player;vector3 playerPos;
     print("REALISM CONTROL LOADED",4000);WAIT(1000);
     while(true)
@@ -107,14 +132,14 @@ void main()
         player=GET_PLAYER_PED(PLAYER_ID());
         if(!menuOpen && ((IS_CONTROL_PRESSED(0,37) && IS_CONTROL_JUST_PRESSED(0,26)) ||
                          (IS_CONTROL_PRESSED(0,26) && IS_CONTROL_JUST_PRESSED(0,37)))){
-            menuOpen=true;selected=0;upLatch=false;downLatch=false;
+            menuOpen=true;page=0;selected=0;upLatch=false;downLatch=false;
         }
 
         if(!menuOpen && player!=0 && IS_PED_IN_ANY_VEHICLE(player,false)){
             v=GET_VEHICLE_PED_IS_IN(player,false);
             if(v!=0){
                 steer=GET_CONTROL_NORMAL(0,59);
-                if(!left && !right && !hazards)
+                if(immersionEnabled && !left && !right && !hazards)
                     updateDrivingImmersion(v,steer,&autoLeft,&autoRight,&neutralSince);
                 else {autoLeft=false;autoRight=false;neutralSince=0;}
             }
@@ -123,7 +148,7 @@ void main()
         }
 
         if(!menuOpen){
-            if(GET_GAME_TIMER()-trafficUpdateAt>3000){
+            if(trafficEnabled && GET_GAME_TIMER()-trafficUpdateAt>3000){
                 playerPos=GET_ENTITY_COORDS(player,true);
                 updateAmbientTraffic(player,playerPos);
                 trafficUpdateAt=GET_GAME_TIMER();
@@ -133,15 +158,22 @@ void main()
         if(menuOpen){
             blockMenuControls();
             stickY=GET_DISABLED_CONTROL_NORMAL(0,31);
+            int maxSelected=page==0?1:(page==1?3:1);
             if(stickY < -0.60f){
                 downLatch=false;
-                if(!upLatch){selected--;if(selected<0)selected=3;upLatch=true;}
+                if(!upLatch){selected--;if(selected<0)selected=maxSelected;upLatch=true;}
             }else if(stickY > 0.60f){
                 upLatch=false;
-                if(!downLatch){selected++;if(selected>3)selected=0;downLatch=true;}
+                if(!downLatch){selected++;if(selected>maxSelected)selected=0;downLatch=true;}
             }else{upLatch=false;downLatch=false;}
-            if(menuBackPressed())menuOpen=false;
-            else if(menuSelectPressed()){
+            if(menuBackPressed()){
+                if(page==0)menuOpen=false;else{page=0;selected=0;}
+            }else if(menuSelectPressed()){
+                if(page==0){page=selected==0?1:2;selected=0;}
+                else if(page==2){
+                    if(selected==0){trafficEnabled=!trafficEnabled;print(trafficEnabled?"NPC TRAFFIC ON":"NPC TRAFFIC OFF",1800);}
+                    else{immersionEnabled=!immersionEnabled;autoLeft=false;autoRight=false;neutralSince=0;print(immersionEnabled?"STEERING INDICATORS ON":"STEERING INDICATORS OFF",1800);}
+                }else{
                 v=GET_VEHICLE_PED_IS_IN(player,false);
                 if(v==0||!IS_PED_IN_ANY_VEHICLE(player,false)){
                     print("ENTER A VEHICLE FIRST",1800);
@@ -158,8 +190,9 @@ void main()
                     left=false;right=false;hazards=false;autoLeft=false;autoRight=false;applySignals(v,false,false);
                     print("ALL SIGNALS OFF",1800);
                 }
+                }
             }
-            if(menuOpen)drawMenu(selected,left,right,hazards);
+            if(menuOpen)drawMenu(page,selected,left,right,hazards,trafficEnabled,immersionEnabled);
         }
         WAIT(0);
     }
