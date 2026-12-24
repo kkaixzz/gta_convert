@@ -12,7 +12,7 @@ void drawLabel(const char* label,float x,float y,float scale,RGBA colour)
     ADD_TEXT_COMPONENT_SUBSTRING_PLAYER_NAME(label);
     END_TEXT_COMMAND_DISPLAY_TEXT(vector2(x,y));
 }
-void drawMenu(int page,int selected,bool left,bool right,bool hazards,bool trafficEnabled,bool immersionEnabled)
+void drawMenu(int page,int selected,bool left,bool right,bool hazards,bool trafficEnabled,bool immersionEnabled,bool fuelEnabled,float consumptionRate,float refillRate)
 {
     DRAW_RECT(vector2(0.165f,0.405f),Size(0.265f,0.365f),RGBA(10,12,17,240));
     DRAW_RECT(vector2(0.165f,0.235f),Size(0.265f,0.065f),RGBA(20,25,34,245));
@@ -20,10 +20,10 @@ void drawMenu(int page,int selected,bool left,bool right,bool hazards,bool traff
     if(page==0){
         drawLabel("REALISM MENU",0.065f,0.210f,0.36f,RGBA(255,255,255,255));
         drawLabel("SELECT A CATEGORY",0.065f,0.250f,0.17f,RGBA(165,180,200,255));
-        const char* names[2]={"Signal Control","Realistic Driving"};
+        const char* names[3]={"Signal Control","Realistic Driving","Fuel System"};
         int i;
-        for(i=0;i<2;i++){
-            float y=0.365f+(i*0.085f);
+        for(i=0;i<3;i++){
+            float y=0.340f+(i*0.075f);
             if(i==selected)DRAW_RECT(vector2(0.165f,y+0.012f),Size(0.235f,0.060f),RGBA(45,105,175,220));
             drawLabel(names[i],0.075f,y,0.25f,i==selected?RGBA(255,255,255,255):RGBA(205,212,222,255));
         }
@@ -41,7 +41,7 @@ void drawMenu(int page,int selected,bool left,bool right,bool hazards,bool traff
             if(i<3)drawLabel(states[i]?"ON":"OFF",0.300f,y,0.18f,states[i]?RGBA(100,220,145,255):RGBA(170,175,185,255));
         }
         drawLabel("SQUARE: SELECT   O: BACK",0.065f,0.625f,0.17f,RGBA(155,165,180,255));
-    }else{
+    }else if(page==2){
         drawLabel("REALISTIC DRIVING",0.065f,0.210f,0.32f,RGBA(255,255,255,255));
         const char* names[2]={"Atlanta Traffic","Steering indicators"};
         bool states[2]={trafficEnabled,immersionEnabled};
@@ -53,6 +53,20 @@ void drawMenu(int page,int selected,bool left,bool right,bool hazards,bool traff
             drawLabel(states[i]?"ON":"OFF",0.300f,y,0.18f,states[i]?RGBA(100,220,145,255):RGBA(170,175,185,255));
         }
         drawLabel("SQUARE: TOGGLE   O: BACK",0.065f,0.625f,0.17f,RGBA(155,165,180,255));
+    }else{
+        drawLabel("FUEL SYSTEM",0.065f,0.210f,0.36f,RGBA(255,255,255,255));
+        const char* names[5]={"Fuel system","Consumption -","Consumption +","Refill speed -","Refill speed +"};
+        int i;
+        for(i=0;i<5;i++){
+            float y=0.315f+(i*0.060f);
+            if(i==selected)DRAW_RECT(vector2(0.165f,y+0.010f),Size(0.235f,0.050f),RGBA(45,105,175,220));
+            drawLabel(names[i],0.075f,y,0.205f,i==selected?RGBA(255,255,255,255):RGBA(205,212,222,255));
+            if(i==0)drawLabel(fuelEnabled?"ON":"OFF",0.300f,y,0.18f,fuelEnabled?RGBA(100,220,145,255):RGBA(170,175,185,255));
+            if(i==1||i==2){char rate[16];snprintf(rate,16,"x%.2f",consumptionRate);drawLabel(rate,0.300f,y,0.18f,RGBA(180,195,215,255));}
+            if(i==3||i==4){char rate[16];snprintf(rate,16,"x%.2f",refillRate);drawLabel(rate,0.300f,y,0.18f,RGBA(180,195,215,255));}
+        }
+        drawLabel("D-PAD RIGHT: REFUEL AT STATION",0.065f,0.635f,0.15f,RGBA(155,165,180,255));
+        drawLabel("SQUARE: SELECT   O: BACK",0.065f,0.665f,0.15f,RGBA(155,165,180,255));
     }
 }
 void blockMenuControls()
@@ -111,13 +125,53 @@ void updateDrivingImmersion(Vehicle vehicle,float steer,bool* autoLeft,bool* aut
     }
 }
 
+void drawFuelGauge(float fuel)
+{
+    char label[32];
+    snprintf(label,32,"FUEL  %d%%",(int)fuel);
+    DRAW_RECT(vector2(0.875f,0.885f),Size(0.145f,0.052f),RGBA(8,12,18,190));
+    drawLabel(label,0.815f,0.870f,0.23f,fuel>20.0f?RGBA(245,245,245,255):RGBA(255,105,90,255));
+}
+bool nearFuelStation(vector3 p)
+{
+    if(GET_DISTANCE_BETWEEN_COORDS(p,vector3(-724.0f,-935.0f,19.0f),true)<18.0f)return true;
+    if(GET_DISTANCE_BETWEEN_COORDS(p,vector3(-70.0f,-1761.0f,29.0f),true)<18.0f)return true;
+    if(GET_DISTANCE_BETWEEN_COORDS(p,vector3(265.0f,-1261.0f,29.0f),true)<18.0f)return true;
+    if(GET_DISTANCE_BETWEEN_COORDS(p,vector3(819.0f,-1028.0f,26.0f),true)<18.0f)return true;
+    if(GET_DISTANCE_BETWEEN_COORDS(p,vector3(1208.0f,-1402.0f,35.0f),true)<18.0f)return true;
+    if(GET_DISTANCE_BETWEEN_COORDS(p,vector3(1181.0f,-330.0f,69.0f),true)<18.0f)return true;
+    if(GET_DISTANCE_BETWEEN_COORDS(p,vector3(620.0f,269.0f,103.0f),true)<18.0f)return true;
+    if(GET_DISTANCE_BETWEEN_COORDS(p,vector3(2581.0f,362.0f,108.0f),true)<18.0f)return true;
+    if(GET_DISTANCE_BETWEEN_COORDS(p,vector3(2005.0f,3774.0f,32.0f),true)<18.0f)return true;
+    if(GET_DISTANCE_BETWEEN_COORDS(p,vector3(1687.0f,4929.0f,42.0f),true)<18.0f)return true;
+    if(GET_DISTANCE_BETWEEN_COORDS(p,vector3(1701.0f,6416.0f,32.0f),true)<18.0f)return true;
+    if(GET_DISTANCE_BETWEEN_COORDS(p,vector3(-2555.0f,2334.0f,33.0f),true)<18.0f)return true;
+    return false;
+}
+void createFuelStationBlips()
+{
+    Blip b;
+    b=ADD_BLIP_FOR_COORD(vector3(-724.0f,-935.0f,19.0f));SET_BLIP_SPRITE(b,361);SET_BLIP_COLOUR(b,5);SET_BLIP_AS_SHORT_RANGE(b,true);
+    b=ADD_BLIP_FOR_COORD(vector3(-70.0f,-1761.0f,29.0f));SET_BLIP_SPRITE(b,361);SET_BLIP_COLOUR(b,5);SET_BLIP_AS_SHORT_RANGE(b,true);
+    b=ADD_BLIP_FOR_COORD(vector3(265.0f,-1261.0f,29.0f));SET_BLIP_SPRITE(b,361);SET_BLIP_COLOUR(b,5);SET_BLIP_AS_SHORT_RANGE(b,true);
+    b=ADD_BLIP_FOR_COORD(vector3(819.0f,-1028.0f,26.0f));SET_BLIP_SPRITE(b,361);SET_BLIP_COLOUR(b,5);SET_BLIP_AS_SHORT_RANGE(b,true);
+    b=ADD_BLIP_FOR_COORD(vector3(1208.0f,-1402.0f,35.0f));SET_BLIP_SPRITE(b,361);SET_BLIP_COLOUR(b,5);SET_BLIP_AS_SHORT_RANGE(b,true);
+    b=ADD_BLIP_FOR_COORD(vector3(1181.0f,-330.0f,69.0f));SET_BLIP_SPRITE(b,361);SET_BLIP_COLOUR(b,5);SET_BLIP_AS_SHORT_RANGE(b,true);
+    b=ADD_BLIP_FOR_COORD(vector3(620.0f,269.0f,103.0f));SET_BLIP_SPRITE(b,361);SET_BLIP_COLOUR(b,5);SET_BLIP_AS_SHORT_RANGE(b,true);
+    b=ADD_BLIP_FOR_COORD(vector3(2581.0f,362.0f,108.0f));SET_BLIP_SPRITE(b,361);SET_BLIP_COLOUR(b,5);SET_BLIP_AS_SHORT_RANGE(b,true);
+    b=ADD_BLIP_FOR_COORD(vector3(2005.0f,3774.0f,32.0f));SET_BLIP_SPRITE(b,361);SET_BLIP_COLOUR(b,5);SET_BLIP_AS_SHORT_RANGE(b,true);
+    b=ADD_BLIP_FOR_COORD(vector3(1687.0f,4929.0f,42.0f));SET_BLIP_SPRITE(b,361);SET_BLIP_COLOUR(b,5);SET_BLIP_AS_SHORT_RANGE(b,true);
+    b=ADD_BLIP_FOR_COORD(vector3(1701.0f,6416.0f,32.0f));SET_BLIP_SPRITE(b,361);SET_BLIP_COLOUR(b,5);SET_BLIP_AS_SHORT_RANGE(b,true);
+    b=ADD_BLIP_FOR_COORD(vector3(-2555.0f,2334.0f,33.0f));SET_BLIP_SPRITE(b,361);SET_BLIP_COLOUR(b,5);SET_BLIP_AS_SHORT_RANGE(b,true);
+}
 void main()
 {
     bool menuOpen=false,upLatch=false,downLatch=false;
     bool left=false,right=false,hazards=false;
     bool autoLeft=false,autoRight=false;
-    bool trafficEnabled=true,immersionEnabled=true;
-    int page=0,selected=0,neutralSince=0;
+    bool trafficEnabled=true,immersionEnabled=true,fuelEnabled=false,stationBlipsCreated=false;
+    int page=0,selected=0,neutralSince=0,lastFuelTick=0;
+    float consumptionRate=1.0f,refillRate=1.0f,fuelLevel=100.0f;
     float stickY,steer;Vehicle v;Ped player;vector3 playerPos;
     print("REALISM CONTROL LOADED",4000);WAIT(1000);
     while(true)
@@ -143,11 +197,31 @@ void main()
         /* Density natives are frame-based. Calling them every frame is
            required; a timer-based one-off call has no lasting effect. */
         if(trafficEnabled)updateAtlantaTraffic();
+        if(fuelEnabled && player!=0 && IS_PED_IN_ANY_VEHICLE(player,false)){
+            v=GET_VEHICLE_PED_IS_IN(player,false);
+            if(v!=0){
+                int now=GET_GAME_TIMER();
+                fuelLevel=GET_VEHICLE_FUEL_LEVEL(v);
+                if(lastFuelTick==0)lastFuelTick=now;
+                if(now-lastFuelTick>=1000){
+                    float elapsed=(float)(now-lastFuelTick)/1000.0f;
+                    float speed=GET_ENTITY_SPEED(v);
+                    float drain=(speed>1.0f?0.075f:0.012f)*consumptionRate*elapsed;
+                    fuelLevel-=drain;if(fuelLevel<0.0f)fuelLevel=0.0f;
+                    SET_VEHICLE_FUEL_LEVEL(v,fuelLevel);lastFuelTick=now;
+                }
+                drawFuelGauge(fuelLevel);
+                if(nearFuelStation(GET_ENTITY_COORDS(v,true)) && IS_CONTROL_JUST_PRESSED(0,175)){
+                    fuelLevel+=refillRate*5.0f;if(fuelLevel>100.0f)fuelLevel=100.0f;
+                    SET_VEHICLE_FUEL_LEVEL(v,fuelLevel);print("REFUELING",900);
+                }
+            }
+        }else lastFuelTick=0;
 
         if(menuOpen){
             blockMenuControls();
             stickY=GET_DISABLED_CONTROL_NORMAL(0,31);
-            int maxSelected=page==0?1:(page==1?3:1);
+            int maxSelected=page==0?2:(page==1?3:(page==2?1:4));
             if(stickY < -0.60f){
                 downLatch=false;
                 if(!upLatch){selected--;if(selected<0)selected=maxSelected;upLatch=true;}
@@ -158,10 +232,19 @@ void main()
             if(menuBackPressed()){
                 if(page==0)menuOpen=false;else{page=0;selected=0;}
             }else if(menuSelectPressed()){
-                if(page==0){page=selected==0?1:2;selected=0;}
+                if(page==0){page=selected==0?1:(selected==1?2:3);selected=0;}
                 else if(page==2){
                     if(selected==0){trafficEnabled=!trafficEnabled;print(trafficEnabled?"ATLANTA TRAFFIC ON":"ATLANTA TRAFFIC OFF",1800);}
                     else{immersionEnabled=!immersionEnabled;autoLeft=false;autoRight=false;neutralSince=0;print(immersionEnabled?"STEERING INDICATORS ON":"STEERING INDICATORS OFF",1800);}
+                }else if(page==3){
+                    if(selected==0){
+                        fuelEnabled=!fuelEnabled;
+                        if(fuelEnabled && !stationBlipsCreated){createFuelStationBlips();stationBlipsCreated=true;}
+                        print(fuelEnabled?"FUEL SYSTEM ON":"FUEL SYSTEM OFF",1800);
+                    }else if(selected==1){consumptionRate-=0.25f;if(consumptionRate<0.25f)consumptionRate=0.25f;}
+                    else if(selected==2){consumptionRate+=0.25f;if(consumptionRate>3.0f)consumptionRate=3.0f;}
+                    else if(selected==3){refillRate-=0.25f;if(refillRate<0.25f)refillRate=0.25f;}
+                    else if(selected==4){refillRate+=0.25f;if(refillRate>3.0f)refillRate=3.0f;}
                 }else{
                 v=GET_VEHICLE_PED_IS_IN(player,false);
                 if(v==0||!IS_PED_IN_ANY_VEHICLE(player,false)){
@@ -181,7 +264,7 @@ void main()
                 }
                 }
             }
-            if(menuOpen)drawMenu(page,selected,left,right,hazards,trafficEnabled,immersionEnabled);
+            if(menuOpen)drawMenu(page,selected,left,right,hazards,trafficEnabled,immersionEnabled,fuelEnabled,consumptionRate,refillRate);
         }
         WAIT(0);
     }
