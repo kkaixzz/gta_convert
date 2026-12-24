@@ -148,23 +148,35 @@ bool nearFuelStation(vector3 p)
     if(GET_DISTANCE_BETWEEN_COORDS(p,vector3(-2555.0f,2334.0f,33.0f),true)<18.0f)return true;
     return false;
 }
-void createFuelStationBlips()
+Blip fuelBlips[12];
+Blip fuelBlips[12];
+void createFuelStationBlips(bool visible)
 {
-    Blip b;
-    b=ADD_BLIP_FOR_COORD(vector3(-724.0f,-935.0f,19.0f));SET_BLIP_SPRITE(b,361);SET_BLIP_COLOUR(b,5);SET_BLIP_AS_SHORT_RANGE(b,true);
-    b=ADD_BLIP_FOR_COORD(vector3(-70.0f,-1761.0f,29.0f));SET_BLIP_SPRITE(b,361);SET_BLIP_COLOUR(b,5);SET_BLIP_AS_SHORT_RANGE(b,true);
-    b=ADD_BLIP_FOR_COORD(vector3(265.0f,-1261.0f,29.0f));SET_BLIP_SPRITE(b,361);SET_BLIP_COLOUR(b,5);SET_BLIP_AS_SHORT_RANGE(b,true);
-    b=ADD_BLIP_FOR_COORD(vector3(819.0f,-1028.0f,26.0f));SET_BLIP_SPRITE(b,361);SET_BLIP_COLOUR(b,5);SET_BLIP_AS_SHORT_RANGE(b,true);
-    b=ADD_BLIP_FOR_COORD(vector3(1208.0f,-1402.0f,35.0f));SET_BLIP_SPRITE(b,361);SET_BLIP_COLOUR(b,5);SET_BLIP_AS_SHORT_RANGE(b,true);
-    b=ADD_BLIP_FOR_COORD(vector3(1181.0f,-330.0f,69.0f));SET_BLIP_SPRITE(b,361);SET_BLIP_COLOUR(b,5);SET_BLIP_AS_SHORT_RANGE(b,true);
-    b=ADD_BLIP_FOR_COORD(vector3(620.0f,269.0f,103.0f));SET_BLIP_SPRITE(b,361);SET_BLIP_COLOUR(b,5);SET_BLIP_AS_SHORT_RANGE(b,true);
-    b=ADD_BLIP_FOR_COORD(vector3(2581.0f,362.0f,108.0f));SET_BLIP_SPRITE(b,361);SET_BLIP_COLOUR(b,5);SET_BLIP_AS_SHORT_RANGE(b,true);
-    b=ADD_BLIP_FOR_COORD(vector3(2005.0f,3774.0f,32.0f));SET_BLIP_SPRITE(b,361);SET_BLIP_COLOUR(b,5);SET_BLIP_AS_SHORT_RANGE(b,true);
-    b=ADD_BLIP_FOR_COORD(vector3(1687.0f,4929.0f,42.0f));SET_BLIP_SPRITE(b,361);SET_BLIP_COLOUR(b,5);SET_BLIP_AS_SHORT_RANGE(b,true);
-    b=ADD_BLIP_FOR_COORD(vector3(1701.0f,6416.0f,32.0f));SET_BLIP_SPRITE(b,361);SET_BLIP_COLOUR(b,5);SET_BLIP_AS_SHORT_RANGE(b,true);
-    b=ADD_BLIP_FOR_COORD(vector3(-2555.0f,2334.0f,33.0f));SET_BLIP_SPRITE(b,361);SET_BLIP_COLOUR(b,5);SET_BLIP_AS_SHORT_RANGE(b,true);
-}
-void main()
+    if(!stationBlipsCreated)fuelBlips[0]=ADD_BLIP_FOR_COORD(vector3(-724.0f,-935.0f,19.0f));
+    SET_BLIP_SPRITE(fuelBlips[0],361);SET_BLIP_COLOUR(fuelBlips[0],5);SET_BLIP_AS_SHORT_RANGE(fuelBlips[0],true);SET_BLIP_DISPLAY(fuelBlips[0],visible?4:0);
+    if(!stationBlipsCreated)fuelBlips[1]=ADD_BLIP_FOR_COORD(vector3(-70.0f,-1761.0f,29.0f));
+    SET_BLIP_SPRITE(fuelBlips[1],361);SET_BLIP_COLOUR(fuelBlips[1],5);SET_BLIP_AS_SHORT_RANGE(fuelBlips[1],true);SET_BLIP_DISPLAY(fuelBlips[1],visible?4:0);
+    if(!stationBlipsCreated)fuelBlips[2]=ADD_BLIP_FOR_COORD(vector3(265.0f,-1261.0f,29.0f));
+    SET_BLIP_SPRITE(fuelBlips[2],361);SET_BLIP_COLOUR(fuelBlips[2],5);SET_BLIP_AS_SHORT_RANGE(fuelBlips[2],true);SET_BLIP_DISPLAY(fuelBlips[2],visible?4:0);
+    if(!stationBlipsCreated)fuelBlips[3]=ADD_BLIP_FOR_COORD(vector3(819.0f,-1028.0f,26.0f));
+    SET_BLIP_SPRITE(fuelBlips[3],361);SET_BLIP_COLOUR(fuelBlips[3],5);SET_BLIP_AS_SHORT_RANGE(fuelBlips[3],true);SET_BLIP_DISPLAY(fuelBlips[3],visible?4:0);
+    if(!stationBlipsCreated)fuelBlips[4]=ADD_BLIP_FOR_COORD(vector3(1208.0f,-1402.0f,35.0f));
+    SET_BLIP_SPRITE(fuelBlips[4],361);SET_BLIP_COLOUR(fuelBlips[4],5);SET_BLIP_AS_SHORT_RANGE(fuelBlips[4],true);SET_BLIP_DISPLAY(fuelBlips[4],visible?4:0);
+    if(!stationBlipsCreated)fuelBlips[5]=ADD_BLIP_FOR_COORD(vector3(1181.0f,-330.0f,69.0f));
+    SET_BLIP_SPRITE(fuelBlips[5],361);SET_BLIP_COLOUR(fuelBlips[5],5);SET_BLIP_AS_SHORT_RANGE(fuelBlips[5],true);SET_BLIP_DISPLAY(fuelBlips[5],visible?4:0);
+    if(!stationBlipsCreated)fuelBlips[6]=ADD_BLIP_FOR_COORD(vector3(620.0f,269.0f,103.0f));
+    SET_BLIP_SPRITE(fuelBlips[6],361);SET_BLIP_COLOUR(fuelBlips[6],5);SET_BLIP_AS_SHORT_RANGE(fuelBlips[6],true);SET_BLIP_DISPLAY(fuelBlips[6],visible?4:0);
+    if(!stationBlipsCreated)fuelBlips[7]=ADD_BLIP_FOR_COORD(vector3(2581.0f,362.0f,108.0f));
+    SET_BLIP_SPRITE(fuelBlips[7],361);SET_BLIP_COLOUR(fuelBlips[7],5);SET_BLIP_AS_SHORT_RANGE(fuelBlips[7],true);SET_BLIP_DISPLAY(fuelBlips[7],visible?4:0);
+    if(!stationBlipsCreated)fuelBlips[8]=ADD_BLIP_FOR_COORD(vector3(2005.0f,3774.0f,32.0f));
+    SET_BLIP_SPRITE(fuelBlips[8],361);SET_BLIP_COLOUR(fuelBlips[8],5);SET_BLIP_AS_SHORT_RANGE(fuelBlips[8],true);SET_BLIP_DISPLAY(fuelBlips[8],visible?4:0);
+    if(!stationBlipsCreated)fuelBlips[9]=ADD_BLIP_FOR_COORD(vector3(1687.0f,4929.0f,42.0f));
+    SET_BLIP_SPRITE(fuelBlips[9],361);SET_BLIP_COLOUR(fuelBlips[9],5);SET_BLIP_AS_SHORT_RANGE(fuelBlips[9],true);SET_BLIP_DISPLAY(fuelBlips[9],visible?4:0);
+    if(!stationBlipsCreated)fuelBlips[10]=ADD_BLIP_FOR_COORD(vector3(1701.0f,6416.0f,32.0f));
+    SET_BLIP_SPRITE(fuelBlips[10],361);SET_BLIP_COLOUR(fuelBlips[10],5);SET_BLIP_AS_SHORT_RANGE(fuelBlips[10],true);SET_BLIP_DISPLAY(fuelBlips[10],visible?4:0);
+    if(!stationBlipsCreated)fuelBlips[11]=ADD_BLIP_FOR_COORD(vector3(-2555.0f,2334.0f,33.0f));
+    SET_BLIP_SPRITE(fuelBlips[11],361);SET_BLIP_COLOUR(fuelBlips[11],5);SET_BLIP_AS_SHORT_RANGE(fuelBlips[11],true);SET_BLIP_DISPLAY(fuelBlips[11],visible?4:0);
+}void main()
 {
     bool menuOpen=false,upLatch=false,downLatch=false;
     bool left=false,right=false,hazards=false;
@@ -239,7 +251,7 @@ void main()
                 }else if(page==3){
                     if(selected==0){
                         fuelEnabled=!fuelEnabled;
-                        if(fuelEnabled && !stationBlipsCreated){createFuelStationBlips();stationBlipsCreated=true;}
+                        if(!stationBlipsCreated){createFuelStationBlips(fuelEnabled);stationBlipsCreated=true;}else createFuelStationBlips(fuelEnabled);
                         print(fuelEnabled?"FUEL SYSTEM ON":"FUEL SYSTEM OFF",1800);
                     }else if(selected==1){consumptionRate-=0.25f;if(consumptionRate<0.25f)consumptionRate=0.25f;}
                     else if(selected==2){consumptionRate+=0.25f;if(consumptionRate>3.0f)consumptionRate=3.0f;}
