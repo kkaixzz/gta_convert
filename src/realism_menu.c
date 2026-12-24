@@ -62,17 +62,17 @@ void drawMenu(int page,int selected,bool left,bool right,bool hazards,bool traff
         drawLabel("SQUARE: TOGGLE   O: BACK",0.065f,0.625f,0.17f,RGBA(155,165,180,255));
     }else{
         drawLabel("FUEL SYSTEM",0.065f,0.210f,0.36f,RGBA(255,255,255,255));
-        const char* names[5]={"Fuel system","Consumption -","Consumption +","Refill speed -","Refill speed +"};
+        const char* names[6]={"Fuel system","Consumption -","Consumption +","Refill speed -","Refill speed +","Refuel vehicle"};
         int i;
-        for(i=0;i<5;i++){
-            float y=0.315f+(i*0.060f);
+        for(i=0;i<6;i++){
+            float y=0.300f+(i*0.052f);
             if(i==selected)DRAW_RECT(vector2(0.165f,y+0.010f),Size(0.235f,0.050f),RGBA(45,105,175,220));
             drawLabel(names[i],0.075f,y,0.205f,i==selected?RGBA(255,255,255,255):RGBA(205,212,222,255));
             if(i==0)drawLabel(fuelEnabled?"ON":"OFF",0.300f,y,0.18f,fuelEnabled?RGBA(100,220,145,255):RGBA(170,175,185,255));
             if(i==1||i==2)drawLabel(rateText(consumptionRate),0.300f,y,0.18f,RGBA(180,195,215,255));
             if(i==3||i==4)drawLabel(rateText(refillRate),0.300f,y,0.18f,RGBA(180,195,215,255));
         }
-        drawLabel("D-PAD RIGHT: REFUEL AT STATION",0.065f,0.635f,0.15f,RGBA(155,165,180,255));
+        drawLabel("REFUEL ONLY WHEN NEAR A STATION",0.065f,0.635f,0.14f,RGBA(155,165,180,255));
         drawLabel("SQUARE: SELECT   O: BACK",0.065f,0.665f,0.15f,RGBA(155,165,180,255));
     }
 }
@@ -231,17 +231,13 @@ void createFuelStationBlips(bool visible)
                     lastFuelTick=now;
                 }
                 drawFuelGauge(fuelLevel);
-                if(nearFuelStation(GET_ENTITY_COORDS(v,true)) && IS_CONTROL_JUST_PRESSED(0,175)){
-                    fuelLevel+=refillRate*5.0f;if(fuelLevel>100.0f)fuelLevel=100.0f;
-                    print("REFUELING",900);
-                }
             }
         }else lastFuelTick=0;
 
         if(menuOpen){
             blockMenuControls();
             stickY=GET_DISABLED_CONTROL_NORMAL(0,31);
-            int maxSelected=page==0?2:(page==1?3:(page==2?1:4));
+            int maxSelected=page==0?2:(page==1?3:(page==2?1:5));
             if(stickY < -0.60f){
                 downLatch=false;
                 if(!upLatch){selected--;if(selected<0)selected=maxSelected;upLatch=true;}
@@ -265,6 +261,13 @@ void createFuelStationBlips(bool visible)
                     else if(selected==2){consumptionRate+=0.25f;if(consumptionRate>3.0f)consumptionRate=3.0f;}
                     else if(selected==3){refillRate-=0.25f;if(refillRate<0.25f)refillRate=0.25f;}
                     else if(selected==4){refillRate+=0.25f;if(refillRate>3.0f)refillRate=3.0f;}
+                    else if(selected==5){
+                        v=GET_VEHICLE_PED_IS_IN(player,false);
+                        if(!fuelEnabled)print("TURN FUEL SYSTEM ON FIRST",1800);
+                        else if(v==0||!IS_PED_IN_ANY_VEHICLE(player,false))print("ENTER A VEHICLE FIRST",1800);
+                        else if(!nearFuelStation(GET_ENTITY_COORDS(v,true)))print("DRIVE TO A GAS STATION",1800);
+                        else{fuelLevel+=refillRate*5.0f;if(fuelLevel>100.0f)fuelLevel=100.0f;print("REFUELING",1200);}
+                    }
                 }else{
                 v=GET_VEHICLE_PED_IS_IN(player,false);
                 if(v==0||!IS_PED_IN_ANY_VEHICLE(player,false)){
